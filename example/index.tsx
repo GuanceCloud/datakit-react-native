@@ -23,7 +23,7 @@ import {
   FTRUMCacheDiscard,
   FTRumActionTracking,
   FTRumErrorTracking
-} from '@cloudcare/react-native-mobile';
+} from '@truewatchtech/react-native-mobile';
 import Config from 'react-native-config';
 
 
@@ -35,7 +35,7 @@ reactNativeInitSDK();
 //  //Native development, some pages or business processes use React Native implementation
 //  //Initialize SDK in native project, no need to initialize configuration on React Native side
 //  //Enable configuration as needed
-// hybridConfig(); 
+// hybridConfig();
 
 function hybridConfig(){
   //Enable automatic collection of react-native control clicks

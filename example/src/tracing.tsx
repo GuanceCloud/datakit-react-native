@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ScrollView,View, Pressable,Text } from 'react-native';
-import { FTReactNativeTrace} from '@cloudcare/react-native-mobile';
+import { FTReactNativeTrace} from '@truewatchtech/react-native-mobile';
 import { styles} from './utils';
 function PressableItem(props: any) {
   return (

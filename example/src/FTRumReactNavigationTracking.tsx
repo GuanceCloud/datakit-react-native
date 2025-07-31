@@ -1,5 +1,5 @@
 import type { EventArg, NavigationContainerRef, Route ,EventListenerCallback,EventMapBase} from "@react-navigation/native";
-import { FTReactNativeRUM } from '@cloudcare/react-native-mobile';
+import { FTReactNativeRUM } from '@truewatchtech/react-native-mobile';
 import { AppState, AppStateStatus } from 'react-native';
 
 declare type NavigationListener = (event: EventArg<string, boolean, any>) => void | null
@@ -13,14 +13,14 @@ declare type NavigationInfo = {
 export class FTRumReactNavigationTracking {
 
     private static registeredContainer: NavigationContainerRef<ReactNavigation.RootParamList> | null;
-    
+
     private static navigationStateChangeListener: NavigationListener;
 
     private static appStateListener: AppStateListener;
 
 
     static  trackRouter:Route<string, any | undefined> | undefined = undefined;
-    private static  currentTargetKey:string|  undefined = undefined; 
+    private static  currentTargetKey:string|  undefined = undefined;
     private static  navigationInfoDict = new Map();
 
     static startTrackingViews(
@@ -43,7 +43,7 @@ export class FTRumReactNavigationTracking {
         FTRumReactNavigationTracking.registerAppStateListenerIfNeeded();
     }
 
-    
+
     static stopTrackingViews(navigationRef: NavigationContainerRef<ReactNavigation.RootParamList> | null): void {
         if (navigationRef != null) {
             navigationRef.removeListener("state", FTRumReactNavigationTracking.navigationStateChangeListener);
@@ -62,7 +62,7 @@ export class FTRumReactNavigationTracking {
             }else{
                     const navInfo:NavigationInfo = FTRumReactNavigationTracking.navigationInfoDict.get(e.target);
                     if(navInfo != null){
-                    const endTime =  new Date().getTime(); 
+                    const endTime =  new Date().getTime();
                     const duration = (endTime - navInfo.startTime)*1000;
                     FTRumReactNavigationTracking.handleRouteNavigation(navInfo.route,undefined,duration);
                     FTRumReactNavigationTracking.navigationInfoDict.delete(e.target);
@@ -72,7 +72,7 @@ export class FTRumReactNavigationTracking {
         state:(event:EventArg<string, boolean, any>) =>{
             let route = event.data?.state?.routes[event.data?.state?.index];
             let key = route.key;
-            let time = new Date().getTime(); 
+            let time = new Date().getTime();
 
             while (route.state != undefined) {
                 const nestedRoute = route.state.routes[route.state.index];
@@ -85,7 +85,7 @@ export class FTRumReactNavigationTracking {
                 let nav:NavigationInfo ={
                     startTime : time,
                     route:route
-                } 
+                }
                 FTRumReactNavigationTracking.navigationInfoDict.set(key,nav);
             }else{
                 FTRumReactNavigationTracking.handleRouteNavigation(route);
@@ -99,7 +99,7 @@ export class FTRumReactNavigationTracking {
         }
     }
     private static handleRouteNavigation(
-        route: Route<string, any | undefined> | undefined, 
+        route: Route<string, any | undefined> | undefined,
         appStateStatus: AppStateStatus | undefined = undefined,
         duration: number = 0,
         ) {
@@ -151,7 +151,7 @@ export class FTRumReactNavigationTracking {
                 const currentRoute = FTRumReactNavigationTracking.registeredContainer?.getCurrentRoute();
                 if (currentRoute == undefined) {
                     if(FTRumReactNavigationTracking.trackRouter != undefined){
-                        FTRumReactNavigationTracking.handleRouteNavigation(FTRumReactNavigationTracking.trackRouter, appStateStatus); 
+                        FTRumReactNavigationTracking.handleRouteNavigation(FTRumReactNavigationTracking.trackRouter, appStateStatus);
                     }
                     return;
                 }

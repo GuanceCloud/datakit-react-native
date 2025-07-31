@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Button } from 'react-native';
 import { Navigation } from 'react-native-navigation';
-import { FTMobileReactNative, FTReactNativeLog, FTLogStatus } from '@cloudcare/react-native-mobile';
+import { FTMobileReactNative, FTReactNativeLog, FTLogStatus } from '@truewatchtech/react-native-mobile';
 import RUMScreen from './rum';
 import LogScreen from './logging';
 import TraceScreen from './tracing';
@@ -12,7 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 function startReactNativeNavigation() {
   console.log("startReactNativeNavigation");
-  // react-native-navigation 
+  // react-native-navigation
   // Enable RUM View collection
   // Drag the FTRumReactNavigationTracking.tsx file from example into your project;
   // Call the FTRumReactNativeNavigationTracking.startTracking() method to enable collection, as shown below:
