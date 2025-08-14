@@ -37,7 +37,7 @@
 
 ---
 # 0.3.12
-* Add new RUM `Resource` data fields `resource_first_byte_time`, `resource_dns_time`, `resource_download_time`, `resource_connect_time`, `resource_ssl_time`, `resource_redirect_time`, support enhanced Resource time display on Guance Cloud and align timeline with "Application Performance Monitoring" flame graph
+* Add new RUM `Resource` data fields `resource_first_byte_time`, `resource_dns_time`, `resource_download_time`, `resource_connect_time`, `resource_ssl_time`, `resource_redirect_time`, support enhanced Resource time display on TrueWatch and align timeline with "Application Performance Monitoring" flame graph
 * `FTMobileConfig.enableDataIntegerCompatible` enabled by default
 * Compatible with Android ft-sdk 1.6.9, iOS 1.5.12, 1.5.13, 1.5.14
 

@@ -1,11 +1,11 @@
 # react-native-mobile
 
-Base On Guance Android iOS React Native SDK
+Base On TrueWatch Android iOS React Native SDK
 
 ## Installation
 
 ```sh
-npm install @cloudcare/react-native-mobile
+npm install @truewatchtech/react-native-mobile
 ```
 
 ## Usage
@@ -22,7 +22,7 @@ import {
   FTRUMConfig,
   MonitorType,
   TraceType
-} from '@cloudcare/react-native-mobile';
+} from '@truewatchtech/react-native-mobile';
 
 // ...
 
@@ -30,7 +30,7 @@ import {
 
 ## More
 
-[View Doc Here](https://docs.guance.com/real-user-monitoring/react-native/app-access/)
+[View Doc Here](https://docs.truewatch.com/real-user-monitoring/react-native/app-access/)
 
 ## License
 

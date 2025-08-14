@@ -26,7 +26,7 @@ import {
   FTRUMCacheDiscard,
   FTRumActionTracking,
   FTRumErrorTracking
-} from '@cloudcare/react-native-mobile';
+} from '@truewatchtech/react-native-mobile';
 import Config from 'react-native-config';
 
 

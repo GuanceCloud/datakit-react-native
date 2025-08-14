@@ -1,6 +1,6 @@
 import React from 'react'
 import { ComponentDidAppearEvent, Navigation ,PreviewCompletedEvent} from 'react-native-navigation';
-import { FTReactNativeRUM } from '@cloudcare/react-native-mobile';
+import { FTReactNativeRUM } from '@truewatchtech/react-native-mobile';
 
 
 /**
@@ -25,20 +25,20 @@ export class FTRumReactNativeNavigationTracking {
         const original = React.createElement
         FTRumReactNativeNavigationTracking.originalCreateElement = original
         React.createElement = (element: any, props: any, ...children: any): any => {
-            if (props && props.componentId != undefined 
+            if (props && props.componentId != undefined
                 && !FTRumReactNativeNavigationTracking.trackedComponentIds.includes(props.componentId)
             ) {
                 const componentId = props.componentId
-                var startTime:number|null = null; 
+                var startTime:number|null = null;
                 Navigation.events().registerComponentListener(
-                    {   
+                    {
                         componentWillAppear:() => {
-                           startTime = new Date().getTime(); 
+                           startTime = new Date().getTime();
                            console.log("startTime:"+startTime);
                         },
                         componentDidAppear: (event: ComponentDidAppearEvent) => {
                             const screenName = event.componentName;
-                            const endTime =  new Date().getTime(); 
+                            const endTime =  new Date().getTime();
                             const duration = startTime != null ?(endTime - startTime)*1000:0;
                             FTReactNativeRUM.onCreateView(screenName,duration);
                             FTReactNativeRUM.startView(screenName);
@@ -52,7 +52,7 @@ export class FTRumReactNativeNavigationTracking {
                     },
                     componentId,
                 );
-  
+
                FTRumReactNativeNavigationTracking.trackedComponentIds.push(componentId);
             }
 

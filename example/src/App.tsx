@@ -4,7 +4,7 @@ import { View, Button, Text } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { FTMobileReactNative, FTReactNativeLog, FTLogStatus } from '@cloudcare/react-native-mobile';
+import { FTMobileReactNative, FTReactNativeLog, FTLogStatus } from '@truewatchtech/react-native-mobile';
 import Config from 'react-native-config';
 import RUMScreen from './rum';
 import LogScreen from './logging';

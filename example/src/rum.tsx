@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Text, View, SectionList, Pressable } from 'react-native';
-import { FTReactNativeRUM, FTRUMResource } from '@cloudcare/react-native-mobile';
+import { FTReactNativeRUM, FTRUMResource } from '@truewatchtech/react-native-mobile';
 import { Utils, styles } from './utils';
 enum ActionCustomType {
       actionName,

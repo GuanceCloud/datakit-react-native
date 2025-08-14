@@ -2,7 +2,7 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@cloudcare/react-native-mobile": ["./src/index"]
+      "@truewatchtech/react-native-mobile": ["./src/index"]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
