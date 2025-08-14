@@ -128,7 +128,7 @@ dependencies {
 
     // gradle dependency for mixed React Native and Android  Project
     implementation 'com.truewatch.ft.mobile.sdk.tracker.agent:ft-sdk:1.6.13'
-    implementation 'com.cloudcare.ft.mobile.sdk.tracker.agent:ft-native:1.1.2'
+    implementation 'com.truewatch.ft.mobile.sdk.tracker.agent:ft-native:1.1.2'
 
 }
 
