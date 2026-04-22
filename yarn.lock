@@ -1635,48 +1635,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cloudcare/react-native-mobile-cli@file:../ft-react-native-mobile-cli-v1.0.0.tgz::locator=react-native-mobile-example%40workspace%3Aexample":
-  version: 1.0.0
-  resolution: "@cloudcare/react-native-mobile-cli@file:../ft-react-native-mobile-cli-v1.0.0.tgz::locator=react-native-mobile-example%40workspace%3Aexample"
-  dependencies:
-    axios: ^1.7.4
-    chalk: 3.0.0
-    clipanion: ^3.2.0-rc.11
-    deep-extend: 0.6.0
-    fast-xml-parser: ^4.4.1
-    inquirer: 8.2.3
-    rimraf: ^3.0.2
-    ts-node: ^10.8.1
-    typescript: ^4.7.4
-    xcode: ^3.0.1
-  bin:
-    ft-cli: ./dist/cli.js
-  checksum: 82365c1293e5d13474c1251d45a5a17ea641ed1733bc917eeea1e257040837902466e78b4f74e46500544466b32329f46a6e872066914f2fc6c725d7a25376e1
-  languageName: node
-  linkType: hard
-
-"@cloudcare/react-native-mobile@workspace:packages/react-native-mobile":
-  version: 0.0.0-use.local
-  resolution: "@cloudcare/react-native-mobile@workspace:packages/react-native-mobile"
-  dependencies:
-    "@babel/runtime": ^7.16.5
-  peerDependencies:
-    react: ">=16.13.1"
-    react-native: ">=0.63.4 <1.0"
-  languageName: unknown
-  linkType: soft
-
-"@cloudcare/react-native-session-replay@workspace:packages/react-native-session-replay":
-  version: 0.0.0-use.local
-  resolution: "@cloudcare/react-native-session-replay@workspace:packages/react-native-session-replay"
-  dependencies:
-    "@babel/runtime": ^7.16.5
-  peerDependencies:
-    react: ">=16.13.1"
-    react-native: ">=0.63.4 <1.0"
-  languageName: unknown
-  linkType: soft
-
 "@cnakazawa/watch@npm:^1.0.3":
   version: 1.0.4
   resolution: "@cnakazawa/watch@npm:1.0.4"
@@ -4707,6 +4665,58 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@truewatch/react-native-mobile-session-replay@workspace:packages/session-replay":
+  version: 0.0.0-use.local
+  resolution: "@truewatch/react-native-mobile-session-replay@workspace:packages/session-replay"
+  peerDependencies:
+    "@truewatch/react-native-mobile": ">=0.4.0-alpha.5"
+    react: ">=16.13.1"
+    react-native: ">=0.63.4 <1.0"
+  languageName: unknown
+  linkType: soft
+
+"@truewatchtech/react-native-mobile-cli@file:../truewatchtech-react-native-mobile-cli-v1.0.0.tgz::locator=react-native-mobile-example%40workspace%3Aexample":
+  version: 1.0.0
+  resolution: "@truewatchtech/react-native-mobile-cli@file:../truewatchtech-react-native-mobile-cli-v1.0.0.tgz::locator=react-native-mobile-example%40workspace%3Aexample"
+  dependencies:
+    axios: ^1.7.4
+    chalk: 3.0.0
+    clipanion: ^3.2.0-rc.11
+    deep-extend: 0.6.0
+    fast-xml-parser: ^4.4.1
+    inquirer: 8.2.3
+    rimraf: ^3.0.2
+    ts-node: ^10.8.1
+    typescript: ^4.7.4
+    xcode: ^3.0.1
+  bin:
+    ft-cli: ./dist/cli.js
+  checksum: edb897f1c202ef22f4a9695183ce90f180b8465e2493068d82dd6b9ce026cfa5dde1846fe38f9af6809b652650ecc1f19ba90315032a041434f3e7596684732c
+  languageName: node
+  linkType: hard
+
+"@truewatchtech/react-native-mobile@workspace:packages/react-native-mobile":
+  version: 0.0.0-use.local
+  resolution: "@truewatchtech/react-native-mobile@workspace:packages/react-native-mobile"
+  dependencies:
+    "@babel/runtime": ^7.16.5
+  peerDependencies:
+    react: ">=16.13.1"
+    react-native: ">=0.63.4 <1.0"
+  languageName: unknown
+  linkType: soft
+
+"@truewatchtech/react-native-session-replay@workspace:packages/react-native-session-replay":
+  version: 0.0.0-use.local
+  resolution: "@truewatchtech/react-native-session-replay@workspace:packages/react-native-session-replay"
+  dependencies:
+    "@babel/runtime": ^7.16.5
+  peerDependencies:
+    react: ">=16.13.1"
+    react-native: ">=0.63.4 <1.0"
+  languageName: unknown
+  linkType: soft
+
 "@tsconfig/node10@npm:^1.0.7":
   version: 1.0.12
   resolution: "@tsconfig/node10@npm:1.0.12"
@@ -5425,9 +5435,9 @@ __metadata:
   linkType: hard
 
 "@xmldom/xmldom@npm:^0.8.8":
-  version: 0.8.12
-  resolution: "@xmldom/xmldom@npm:0.8.12"
-  checksum: 609bbcd6f31fa24023f5cc836e804d49c60e3df83ca73f744da9caff7fed516221dcf2f23de44e5289d715951781ec35fa90adf57008c3eae944a7550c39e325
+  version: 0.8.13
+  resolution: "@xmldom/xmldom@npm:0.8.13"
+  checksum: b5568a3dee6306c4c6256c94f27d74f904d7cc923607f0dcaa37998e370361ce37a6e99aa55e8e725f07079e619a6f8b3a7de218e76b522ba2b1aca3ada5265c
   languageName: node
   linkType: hard
 
@@ -5466,8 +5476,6 @@ __metadata:
     "@babel/core": ^7.25.2
     "@babel/preset-env": ^7.25.3
     "@babel/runtime": ^7.25.0
-    "@cloudcare/react-native-mobile": "workspace:packages/react-native-mobile"
-    "@cloudcare/react-native-session-replay": "workspace:packages/react-native-session-replay"
     "@react-native-community/cli": 15.0.1
     "@react-native-community/cli-platform-android": 15.0.1
     "@react-native-community/cli-platform-ios": 15.0.1
@@ -5476,6 +5484,8 @@ __metadata:
     "@react-native/gradle-plugin": 0.76.9
     "@react-native/metro-config": 0.76.9
     "@react-native/typescript-config": 0.76.9
+    "@truewatchtech/react-native-mobile": "workspace:packages/react-native-mobile"
+    "@truewatchtech/react-native-session-replay": "workspace:packages/react-native-session-replay"
     "@types/react": ^18.2.6
     "@types/react-test-renderer": ^18.0.0
     babel-jest: ^29.6.3
@@ -6022,7 +6032,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"axios@npm:1.15.0, axios@npm:^1.7.4":
+"axios@npm:1.15.0":
   version: 1.15.0
   resolution: "axios@npm:1.15.0"
   dependencies:
@@ -6030,6 +6040,17 @@ __metadata:
     form-data: ^4.0.5
     proxy-from-env: ^2.1.0
   checksum: 95a8455554867a083ab3772fcadba42a22ec4bb546dccc66011556d837a07e544ae006675a30a5c43453f3e37e7c0982e934cec482c06b75abead2a2c157448a
+  languageName: node
+  linkType: hard
+
+"axios@npm:^1.7.4":
+  version: 1.15.2
+  resolution: "axios@npm:1.15.2"
+  dependencies:
+    follow-redirects: ^1.15.11
+    form-data: ^4.0.5
+    proxy-from-env: ^2.1.0
+  checksum: e7d208b751959c7c6936417b870d6286979e0dff17784ae230d3988e754b6322682cb136e25669b534072b6f44c08715801ab961227eb8cc075323d9fda8ad43
   languageName: node
   linkType: hard
 
@@ -15726,9 +15747,6 @@ __metadata:
     "@babel/core": ^7.20.0
     "@babel/preset-env": ^7.1.6
     "@babel/runtime": ^7.20.0
-    "@cloudcare/react-native-mobile": "workspace:packages/react-native-mobile"
-    "@cloudcare/react-native-mobile-cli": "file:../ft-react-native-mobile-cli-v1.0.0.tgz"
-    "@cloudcare/react-native-session-replay": "workspace:packages/react-native-session-replay"
     "@react-native-async-storage/async-storage": ^1.24.0
     "@react-native-community/slider": 4.5.1
     "@react-native-picker/picker": ^2.11.2
@@ -15738,6 +15756,9 @@ __metadata:
     "@react-navigation/drawer": ^6.3.1
     "@react-navigation/native": ^6.1.18
     "@react-navigation/native-stack": ^6.11.0
+    "@truewatchtech/react-native-mobile": "workspace:packages/react-native-mobile"
+    "@truewatchtech/react-native-mobile-cli": "file:../truewatchtech-react-native-mobile-cli-v1.0.0.tgz"
+    "@truewatchtech/react-native-session-replay": "workspace:packages/react-native-session-replay"
     "@types/react": ^18.2.6
     babel-plugin-module-resolver: ^4.0.0
     metro-react-native-babel-preset: ^0.72.1

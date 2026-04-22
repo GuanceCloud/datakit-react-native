@@ -23,7 +23,7 @@ import {
   ImagePrivacyLevel,
   TextAndInputPrivacyLevel,
   TouchPrivacyLevel,
-} from '@cloudcare/react-native-session-replay';
+} from '@truewatchtech/react-native-session-replay';
 
 const wait = (timeout: number) => {
   return new Promise(resolve => {
@@ -139,7 +139,7 @@ class SessionReplayScreen extends React.Component<{}, State> {
         <Text style={pageStyles.sectionTitle}>
           FTSessionReplayView Examples
         </Text>
-    
+
         <FTSessionReplayView.MaskAll
           showTouch={false}
           nativeID="sessionReplay.maskAll"
@@ -393,7 +393,7 @@ class SessionReplayScreen extends React.Component<{}, State> {
               onRefresh={this.onRefresh}
             />
           }>
-        
+
           {this.renderPrivacyExamples()}
           {this.renderControls()}
           {this.renderContentSamples()}

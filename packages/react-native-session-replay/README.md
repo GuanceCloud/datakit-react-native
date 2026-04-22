@@ -2,12 +2,12 @@
 
 Session Replay support for the Guance React Native SDK.
 
-Use this package together with `@cloudcare/react-native-mobile` to capture user sessions and protect sensitive UI content with configurable privacy rules.
+Use this package together with `@truewatch/react-native-mobile` to capture user sessions and protect sensitive UI content with configurable privacy rules.
 
 ## Installation
 
 ```sh
-npm install @cloudcare/react-native-session-replay
+npm install @truewatch/react-native-session-replay
 ```
 
 ## Usage
@@ -18,7 +18,7 @@ import {
   FTReactNativeSessionReplay,
   FTSessionReplayConfig,
   SessionReplayPrivacy,
-} from '@cloudcare/react-native-session-replay';
+} from '@truewatch/react-native-session-replay';
 
 // ...
 

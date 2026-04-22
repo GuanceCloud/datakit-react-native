@@ -12,8 +12,6 @@
     "build:android": "react-native bundle --entry-file='index.tsx' --bundle-output='./android/app/src/main/assets/index.android.bundle' --assets-dest='./android/app/src/main/res' --dev=false --platform='android'"
   },
   "dependencies": {
-    "@truewatch/react-native-mobile": "workspace:packages/react-native-mobile",
-    "@truewatch/react-native-session-replay": "workspace:packages/react-native-session-replay",
     "@react-native-async-storage/async-storage": "^1.24.0",
     "@react-native-community/slider": "4.5.1",
     "@react-native-picker/picker": "^2.11.2",
@@ -21,6 +19,8 @@
     "@react-navigation/drawer": "^6.3.1",
     "@react-navigation/native": "^6.1.18",
     "@react-navigation/native-stack": "^6.11.0",
+    "@truewatchtech/react-native-mobile": "workspace:packages/react-native-mobile",
+    "@truewatchtech/react-native-session-replay": "workspace:packages/react-native-session-replay",
     "react": "18.2.0",
     "react-native": "0.74.5",
     "react-native-config": "1.5.9",
@@ -36,9 +36,9 @@
     "@babel/core": "^7.20.0",
     "@babel/preset-env": "^7.1.6",
     "@babel/runtime": "^7.20.0",
-    "@cloudcare/react-native-mobile-cli": "file:../ft-react-native-mobile-cli-v1.0.0.tgz",
     "@react-native/metro-config": "0.74.85",
     "@react-native/typescript-config": "0.74.85",
+    "@truewatchtech/react-native-mobile-cli": "file:../truewatchtech-react-native-mobile-cli-v1.0.0.tgz",
     "@types/react": "^18.2.6",
     "babel-plugin-module-resolver": "^4.0.0",
     "metro-react-native-babel-preset": "^0.72.1"

@@ -29,12 +29,12 @@ import {
   FTTraceConfig,
   FTDBCacheDiscard,
   TraceType,
-} from '@cloudcare/react-native-mobile';
+} from '@truewatchtech/react-native-mobile';
 import {
   FTReactNativeSessionReplay,
   FTSessionReplayView,
   TextAndInputPrivacyLevel,
-} from '@cloudcare/react-native-session-replay';
+} from '@truewatchtech/react-native-session-replay';
 import Config from 'react-native-config';
 
 function App(): React.JSX.Element {

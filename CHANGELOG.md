@@ -3,7 +3,7 @@
 > * [iOS ](https://github.com/GuanceCloud/datakit-ios/blob/develop/CHANGELOG.md)
 
 # 0.4.1
-* Added Session Replay capability and made it available as the standalone @cloudcare/react-native-session-replay package for independent installation and usage.
+* Added Session Replay capability and made it available as the standalone @truewatchtech/react-native-session-replay package for independent installation and usage.
 * Added error sampling for Session Replay, with support for dynamic control of Session Replay via remote configuration.
 * Session Replay now supports privacy configuration for touches, text & inputs, and images through touchPrivacy, textAndInputPrivacy, and imagePrivacy. A new native component FTSessionReplayView is also added to mark and protect sensitive areas in the React Native UI during Session Replay recording.
 * Added support for React Native New Architecture to improve compatibility with the latest React Native app setups.
@@ -11,8 +11,8 @@
 * Upgraded compatibility to Android `ft-sdk` 1.7.0, Android `ft-session-replay` 0.1.3, and iOS SDK 1.6.2.
 ---
 # 0.4.1-alpha.1
-* Support React Native New Architecture 
-* Split Session Replay into the standalone `@cloudcare/react-native-session-replay` package
+* Support React Native New Architecture
+* Split Session Replay into the standalone `@truewatchtech/react-native-session-replay` package
 * Add `FTSessionReplayView` component support for marking Session Replay content in React Native UI
 * Support dynamically updating upload endpoints through `FTMobileReactNative.setDatakitURL` and `FTMobileReactNative.setDatawayURL`
 * Compatible with Android ft-sdk 1.7.0, ft-session-replay 0.1.3,iOS SDK 1.6.2
@@ -56,7 +56,7 @@
 * Add `FTMobileReactNative.appendBridgeContext` method to add bridge context for distinguishing data source or marking specific scenarios
 ---
 # 0.3.15
-* Compatible with Android ft-sdk 1.6.13, ft-native 1.1.2 
+* Compatible with Android ft-sdk 1.6.13, ft-native 1.1.2
 * Compatible with iOS SDK 1.5.18
 ---
 # 0.3.14
