@@ -1,13 +1,13 @@
 # Session Replay for React Native
 
-Session Replay support for the Guance React Native SDK.
+Session Replay support for the TrueWatch React Native SDK.
 
-Use this package together with `@truewatch/react-native-mobile` to capture user sessions and protect sensitive UI content with configurable privacy rules.
+Use this package together with `@truewatchtech/react-native-mobile` to capture user sessions and protect sensitive UI content with configurable privacy rules.
 
 ## Installation
 
 ```sh
-npm install @truewatch/react-native-session-replay
+npm install @truewatchtech/react-native-session-replay
 ```
 
 ## Usage
@@ -18,7 +18,7 @@ import {
   FTReactNativeSessionReplay,
   FTSessionReplayConfig,
   SessionReplayPrivacy,
-} from '@truewatch/react-native-session-replay';
+} from '@truewatchtech/react-native-session-replay';
 
 // ...
 
@@ -26,7 +26,7 @@ import {
 
 ## More
 
-[View Doc Here](https://docs.guance.com/real-user-monitoring/session-replay/mobile/react-native/)
+[View Doc Here](https://docs.truewatch.com/real-user-monitoring/session-replay/mobile/react-native/)
 
 ## License
 

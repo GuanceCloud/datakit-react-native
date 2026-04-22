@@ -1,7 +1,7 @@
 {
   "name": "@truewatchtech/react-native-session-replay",
   "version": "0.4.1",
-  "description": "Session Replay package for Guance React Native SDK",
+  "description": "Session Replay package for TrueWatch React Native SDK",
   "main": "lib/commonjs/index",
   "module": "lib/module/index",
   "types": "lib/typescript/index.d.ts",
@@ -43,14 +43,14 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GuanceCloud/datakit-react-native.git"
+    "url": "git+https://github.com/TrueWatchTech/datakit-react-native.git"
   },
   "author": "Brandon <brandonfaustine@gmail.com> (https://github.com/Br4ndonZhang)",
   "license": "Apache-2.0",
   "bugs": {
-    "url": "https://github.com/GuanceCloud/datakit-react-native.git/issues"
+    "url": "https://github.com/TrueWatchTech/datakit-react-native/issues"
   },
-  "homepage": "https://github.com/GuanceCloud/datakit-react-native.git#readme",
+  "homepage": "https://github.com/TrueWatchTech/datakit-react-native.git#readme",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
