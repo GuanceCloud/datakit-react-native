@@ -51,7 +51,7 @@ describe('FTMobileReactNative upload endpoint APIs', () => {
   });
 
   it('forwards setDatawayURL and clientToken to the native module', async () => {
-    const datawayUrl = 'https://openway.guance.com';
+    const datawayUrl = 'https://openway.truewatch.com';
     const clientToken = 'client-token';
 
     await FTMobileReactNative.setDatawayURL(datawayUrl, clientToken);
@@ -65,7 +65,7 @@ describe('FTMobileReactNative upload endpoint APIs', () => {
 
   it('forwards data filter config to the native module', async () => {
     const config = {
-      datawayUrl: 'https://openway.guance.com',
+      datawayUrl: 'https://openway.truewatch.com',
       clientToken: 'client-token',
       enableDataFilter: false,
       dataFilters: {

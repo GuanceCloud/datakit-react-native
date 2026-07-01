@@ -11,7 +11,7 @@ buildscript {
         google()
         mavenCentral()
         maven {
-              // Plugin Guance Maven repo
+              // Plugin truewatch Maven repo
               url 'https://mvnrepo.truewatch.com/repository/maven-releases'
             }
     }
@@ -28,7 +28,7 @@ allprojects {
   repositories {
   google()
   mavenCentral()
-   // Agent Guance Maven repo
+   // Agent truewatch Maven repo
     maven {
       url 'https://mvnrepo.truewatch.com/repository/maven-releases'
    }
