@@ -8,7 +8,7 @@
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
 //  //Hybrid development SDK initialization example
-//  [self guanceSDKInit];
+//  [self truewatchSDKInit];
   
   self.moduleName = @"FtMobileAgentExample";
   // You can add your custom initial props in the dictionary below.
@@ -20,7 +20,7 @@
   return YES;
 }
 
-- (void)guanceSDKInit{
+- (void)truewatchSDKInit{
   FTMobileConfig *config = [[FTMobileConfig alloc]initWithDatakitUrl:@"datakitUrl"];
   config.enableSDKDebugLog = YES;
   [FTMobileAgent startWithConfigOptions:config];

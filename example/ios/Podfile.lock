@@ -1434,8 +1434,8 @@ DEPENDENCIES:
   - DoubleConversion (from `../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec`)
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
   - fmt (from `../node_modules/react-native/third-party-podspecs/fmt.podspec`)
-  - "FTMobileReactNativeSDK (from `../node_modules/@cloudcare/react-native-mobile`)"
-  - "FTSessionReplayReactNative (from `../node_modules/@cloudcare/react-native-session-replay`)"
+  - "FTMobileReactNativeSDK (from `../node_modules/@truewatchtech/react-native-mobile`)"
+  - "FTSessionReplayReactNative (from `../node_modules/@truewatchtech/react-native-session-replay`)"
   - glog (from `../node_modules/react-native/third-party-podspecs/glog.podspec`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - RCT-Folly (from `../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
@@ -1515,9 +1515,9 @@ EXTERNAL SOURCES:
   fmt:
     :podspec: "../node_modules/react-native/third-party-podspecs/fmt.podspec"
   FTMobileReactNativeSDK:
-    :path: "../node_modules/@cloudcare/react-native-mobile"
+    :path: "../node_modules/@truewatchtech/react-native-mobile"
   FTSessionReplayReactNative:
-    :path: "../node_modules/@cloudcare/react-native-session-replay"
+    :path: "../node_modules/@truewatchtech/react-native-session-replay"
   glog:
     :podspec: "../node_modules/react-native/third-party-podspecs/glog.podspec"
   hermes-engine:
