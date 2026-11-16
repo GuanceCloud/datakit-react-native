@@ -2,6 +2,12 @@
 > * [Android](https://github.com/GuanceCloud/datakit-android/blob/dev/ft-sdk/CHANGELOG.md)
 > * [iOS ](https://github.com/GuanceCloud/datakit-ios/blob/develop/CHANGELOG.md)
 
+# Unreleased
+
+* Upgraded compatibility to iOS `GuanceSDK 1.6.9`.
+* Added `FTRUMConfig.launchPrewarmInterval` for iOS `GuanceSDK 1.6.9` to configure the startup prewarm inference threshold in milliseconds. Defaults to `0`, preserving disabled duration-based inference.
+* Added `FTRUMConfig.enableNativeUserViewLoadingTime` for iOS `GuanceSDK 1.6.9` to disable automatic native View loading-time collection while preserving View tracking. Defaults to enabled and takes effect when `enableNativeUserView` is enabled.
+
 # 0.4.3
 
 * Upgraded compatibility to iOS `GuanceSDK 1.6.8` and Android `ft-sdk 1.7.6`, `ft-plugin 1.3.8`, `ft-session-replay 0.1.9`, and `ft-native 1.1.4`.
