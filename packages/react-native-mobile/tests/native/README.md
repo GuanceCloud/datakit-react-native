@@ -1,5 +1,19 @@
 # Native WebSocket regression tests
 
+Config bridge checks:
+
+```sh
+python3 packages/react-native-mobile/tests/native/run-config-bridges.py
+```
+
+Compiles production bridge code with SDK doubles. The iOS checks include explicit
+true/false and omitted `enableNativeUserViewLoadingTime` with native View tracking
+enabled and disabled, preserving the SDK default and independent View tracking.
+They also verify `launchPrewarmInterval` forwards exact integer milliseconds
+(including zero, 1500, values above Int32, and the native maximum 9223372036854),
+keeps the default zero when omitted, and ignores negative, fractional, non-finite,
+out-of-range and non-numeric values.
+
 Run the deterministic metadata, Resource normalization, lifecycle and response
 snapshot tests on macOS with Xcode command-line tools:
 
