@@ -13,6 +13,10 @@ static void Check(BOOL condition) {
 - (void)invalidate;
 @end
 
+@interface FTExternalDataManager ()
+@property (nonatomic, weak) id<FTExternalResourceProtocol> resourceDelegate;
+@end
+
 @implementation FTExternalDataManager
 + (instancetype)sharedManager {
   singletonReads++;

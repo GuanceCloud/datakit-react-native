@@ -10,14 +10,24 @@
 #import <GuanceSDK/FTSDKAgent.h>
 #import <React/RCTConvert.h>
 #import <GuanceSDK/FTMobileAgent.h>
-#import <GuanceSDK/FTSDKConfig+Private.h>
-#import <GuanceSDK/FTThreadDispatchManager.h>
+#import <GuanceSDK/FTSDKConfig.h>
 #import <GuanceSDK/FTConstants.h>
-#import <GuanceSDK/FTJSONUtil.h>
-#import <GuanceSDK/FTRemoteConfigModel+Private.h>
+#import <GuanceSDK/FTRemoteConfigModel.h>
 #import "FTWebSocketMetadataStore.h"
 
 static NSString *const FTRemoteConfigCallbackEvent = @"ft_remote_config_callback";
+
+static NSString * _Nullable FTRemoteConfigJSONString(NSDictionary * _Nullable content) {
+  @try {
+    if (!content || ![NSJSONSerialization isValidJSONObject:content]) {
+      return nil;
+    }
+    NSData *data = [NSJSONSerialization dataWithJSONObject:content options:0 error:nil];
+    return data ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : nil;
+  } @catch (__unused NSException *exception) {
+    return nil;
+  }
+}
 
 @implementation FTMobileReactNative
 {
@@ -68,10 +78,10 @@ RCT_EXPORT_MODULE()
   // Overridden content after applying rules
   if (model && appliedRuleIds.count > 0) {
     NSDictionary *overriddenContent = [model toDictionary];
-    payload[@"rawJson"] = [FTJSONUtil convertToJsonData:overriddenContent];
+    payload[@"rawJson"] = FTRemoteConfigJSONString(overriddenContent);
     payload[@"appliedOverrideRuleIds"] = appliedRuleIds;
   } else if (content) {
-    payload[@"rawJson"] = [FTJSONUtil convertToJsonData:content];
+    payload[@"rawJson"] = FTRemoteConfigJSONString(content);
   }
   if (error) {
     payload[@"errorCode"] = @(error.code);
@@ -401,7 +411,7 @@ RCT_REMAP_METHOD(clearAllData,
 }
 #endif
 - (void)sdkConfig:(NSDictionary *)context resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-  [FTThreadDispatchManager performBlockDispatchMainSyncSafe:^{
+  dispatch_block_t startSDK = ^{
     FTSDKConfig *config;
     NSString *datakitUrl = [RCTConvert NSString:context[@"datakitUrl"]];
     NSString *dataWayUrl = [RCTConvert NSString:context[@"datawayUrl"]];
@@ -523,7 +533,12 @@ RCT_REMAP_METHOD(clearAllData,
     [FTMobileAgent startWithConfigOptions:config];
     [FTWebSocketMetadataStore sdkDidStart];
     resolve(nil);
-  }];
+  };
+  if (NSThread.isMainThread) {
+    startSDK();
+  } else {
+    dispatch_sync(dispatch_get_main_queue(), startSDK);
+  }
 }
 - (void)setDatakitURL:(NSString *)datakitUrl resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
   [FTMobileAgent setDatakitURL:datakitUrl];

@@ -8,6 +8,8 @@ Base On Guance Android iOS React Native SDK
 npm install @cloudcare/react-native-mobile
 ```
 
+On iOS, set the deployment target to iOS 15.0 or later and run `pod install` from the app’s `ios` directory. CocoaPods downloads the prebuilt Native SDK XCFramework and verifies its SHA-256 checksum.
+
 ## Usage
 
 ```js

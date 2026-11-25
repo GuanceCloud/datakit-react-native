@@ -6,9 +6,8 @@
  *
  */
 #import "FTPrivacyViewPaper.h"
-#import <GuanceSDK/FTSessionReplayPrivacyOverrides.h>
-#import <GuanceSDK/UIView+FTSRPrivacy.h>
-#import <GuanceSDK/FTSessionReplayPrivacyOverrides+Extension.h>
+#import <GuanceSessionReplay/FTSessionReplayPrivacyOverrides.h>
+#import <GuanceSessionReplay/UIView+FTSRPrivacy.h>
 
 @interface FTPrivacyView : UIView
 
@@ -35,11 +34,11 @@ RCT_CUSTOM_VIEW_PROPERTY(textAndInputPrivacy, NSString, FTPrivacyView) {
     view.textPrivacy = value;
     if (value.length > 0) {
         if ([value isEqualToString:@"MASK_SENSITIVE_INPUTS"]) {
-            view.sessionReplayPrivacyOverrides.nTextAndInputPrivacy = @0;
+            view.sessionReplayPrivacyOverrides.textAndInputPrivacy = FTTextAndInputPrivacyLevelOverrideMaskSensitiveInputs;
         } else if ([value isEqualToString:@"MASK_ALL_INPUTS"]) {
-            view.sessionReplayPrivacyOverrides.nTextAndInputPrivacy = @1;
+            view.sessionReplayPrivacyOverrides.textAndInputPrivacy = FTTextAndInputPrivacyLevelOverrideMaskAllInputs;
         } else if ([value isEqualToString:@"MASK_ALL"]) {
-            view.sessionReplayPrivacyOverrides.nTextAndInputPrivacy = @2;
+            view.sessionReplayPrivacyOverrides.textAndInputPrivacy = FTTextAndInputPrivacyLevelOverrideMaskAll;
         }
     }
 }
@@ -49,11 +48,11 @@ RCT_CUSTOM_VIEW_PROPERTY(imagePrivacy, NSString, FTPrivacyView) {
     view.imagePrivacy = value;
     if (value.length > 0) {
         if ([value isEqualToString:@"MASK_NON_BUNDLED_ONLY"]) {
-            view.sessionReplayPrivacyOverrides.nImagePrivacy = @0;
+            view.sessionReplayPrivacyOverrides.imagePrivacy = FTImagePrivacyLevelOverrideMaskNonBundledOnly;
         } else if ([value isEqualToString:@"MASK_ALL"]) {
-            view.sessionReplayPrivacyOverrides.nImagePrivacy = @1;
+            view.sessionReplayPrivacyOverrides.imagePrivacy = FTImagePrivacyLevelOverrideMaskAll;
         } else if ([value isEqualToString:@"MASK_NONE"]) {
-            view.sessionReplayPrivacyOverrides.nImagePrivacy = @2;
+            view.sessionReplayPrivacyOverrides.imagePrivacy = FTImagePrivacyLevelOverrideMaskNone;
         }
     }
 }
@@ -63,9 +62,9 @@ RCT_CUSTOM_VIEW_PROPERTY(touchPrivacy, NSString, FTPrivacyView) {
     view.touchPrivacy = value;
     if (value.length > 0) {
         if ([value isEqualToString:@"SHOW"]) {
-            view.sessionReplayPrivacyOverrides.nTouchPrivacy = @0;
+            view.sessionReplayPrivacyOverrides.touchPrivacy = FTTouchPrivacyLevelOverrideShow;
         } else if ([value isEqualToString:@"HIDE"]) {
-            view.sessionReplayPrivacyOverrides.nTouchPrivacy = @1;
+            view.sessionReplayPrivacyOverrides.touchPrivacy = FTTouchPrivacyLevelOverrideHide;
         }
     }
 }

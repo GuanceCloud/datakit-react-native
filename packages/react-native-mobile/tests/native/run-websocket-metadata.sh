@@ -33,7 +33,7 @@ done
 # headers shadow dependencies only here; fresh RN codegen is compiled separately.
 for header in FtMobileAgent.h React/RCTBridgeModule.h React/RCTConvert.h \
   GuanceSDK/FTMobileAgent.h GuanceSDK/FTExternalDataManager.h \
-  GuanceSDK/FTExternalDataManager+Private.h GuanceSDK/FTResourceMetricsModel.h \
+  GuanceSDK/FTResourceMetricsModel.h \
   GuanceSDK/FTResourceContentModel.h GuanceSDK/FTTraceManager.h; do
   mkdir -p "$native_test_output/$(dirname "$header")"
   printf '#import "TraceBridgeStubs.h"\n' > "$native_test_output/$header"

@@ -10,6 +10,8 @@ Use this package together with `@cloudcare/react-native-mobile` to capture user 
 npm install @cloudcare/react-native-session-replay
 ```
 
+On iOS, set the deployment target to iOS 15.0 or later and run `pod install` from the app’s `ios` directory. CocoaPods downloads the prebuilt Session Replay XCFramework and verifies its SHA-256 checksum.
+
 ## Usage
 
 ```js

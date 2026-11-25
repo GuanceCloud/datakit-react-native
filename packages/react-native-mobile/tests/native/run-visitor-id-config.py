@@ -42,11 +42,22 @@ int main() { @autoreleasepool {
   }
   config = FTVisitorIdConfigFromDictionary(@{@"header": @"x-visitor-id", @"urlPrefixes": @[@"https://api.example.com/"]}, &error);
   assert(config.ttlHours == 24);
-  for (id value in @[@[], @{@"header": @"x-visitor-id"}, @{@"header": @"x-visitor-id", @"regularExpressions": @[@"["]},
+  for (id value in @[@[], @{@"header": @"x-visitor-id", @"regularExpressions": @[@"["]},
       @{@"header": @"x-visitor-id", @"ttlHours": @0, @"urlPrefixes": @[@"https://api.example.com/"]}]) {
     error = nil; assert(FTVisitorIdConfigFromDictionary(value, &error) == nil && error != nil);
   }
-  puts("iOS Visitor ID mapper + native matching: PASS");
+
+  for (NSDictionary *value in @[
+    @{@"header": @"x-visitor-id"},
+    @{@"header": @"x-visitor-id", @"urlPrefixes": @[@"https://user@/"]},
+    @{@"header": @"authorization", @"urlPrefixes": @[@"https://api.example.com/"]}
+  ]) {
+    error = nil;
+    config = FTVisitorIdConfigFromDictionary(value, &error);
+    assert(config != nil && error == nil);
+    assert([config validatedCopyWithError:&error] == nil && error != nil);
+  }
+  puts("iOS Visitor ID conversion, native validation and matching: PASS");
 } }
 '''
     (tmp / 'main.mm').write_text(tests)

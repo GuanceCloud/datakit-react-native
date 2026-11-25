@@ -7,20 +7,27 @@
 //
 
 #import "FTReactNativeTrace.h"
-#import "FtMobileAgent.h"
 #import <GuanceSDK/FTMobileAgent.h>
 #import <GuanceSDK/FTExternalDataManager.h>
-#import <GuanceSDK/FTExternalDataManager+Private.h>
 #import "FTWebSocketResourceData.h"
 #import <GuanceSDK/FTResourceMetricsModel.h>
 #import <GuanceSDK/FTResourceContentModel.h>
 #import <React/RCTConvert.h>
 #import <GuanceSDK/FTTraceManager.h>
 
+// GuanceSDK 1.6.9 implements these keyed WebSocket selectors without exporting their headers.
+@protocol FTWebSocketTraceDelegate <NSObject>
+- (nullable NSDictionary *)getTraceHeaderWithKey:(NSString *)key url:(NSURL *)url;
+@end
+
+@interface FTExternalDataManager (FTWebSocketTrace)
+- (nullable id<FTWebSocketTraceDelegate>)resourceDelegate;
+@end
+
 @interface FTReactNativeTrace ()
 // Keep no extra owner alive. Cancellation must not obtain a singleton after
 // shutdown or depend on a WebSocket Resource having started.
-@property (nonatomic, weak) id<FTExternalResourceProtocol> traceResourceDelegate;
+@property (nonatomic, weak) id<FTWebSocketTraceDelegate> traceResourceDelegate;
 - (nullable NSDictionary *)traceHeaderFieldsForURL:(NSString *)url key:(nullable NSString *)key;
 @end
 
@@ -84,7 +91,7 @@ RCT_REMAP_METHOD(cancelWebSocketTrace,
     @synchronized (self) {
       // Use the exact delegate that creates the keyed correlation. Record it
       // before generation, including a generation that subsequently throws.
-      id<FTExternalResourceProtocol> delegate = [FTExternalDataManager sharedManager].resourceDelegate;
+      id<FTWebSocketTraceDelegate> delegate = [[FTExternalDataManager sharedManager] resourceDelegate];
       self.traceResourceDelegate = delegate;
       if ([delegate respondsToSelector:@selector(getTraceHeaderWithKey:url:)]) {
         return [delegate getTraceHeaderWithKey:key url:requestURL];

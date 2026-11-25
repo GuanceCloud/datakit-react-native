@@ -14,9 +14,8 @@
 
 #import "FTPrivacyViewFabric.h"
 #import <objc/runtime.h>
-#import <GuanceSDK/FTSessionReplayPrivacyOverrides.h>
-#import <GuanceSDK/UIView+FTSRPrivacy.h>
-#import <GuanceSDK/FTSessionReplayPrivacyOverrides+Extension.h>
+#import <GuanceSessionReplay/FTSessionReplayPrivacyOverrides.h>
+#import <GuanceSessionReplay/UIView+FTSRPrivacy.h>
 using namespace facebook::react;
 
 @implementation FTPrivacyViewFabric
@@ -40,11 +39,11 @@ using namespace facebook::react;
   NSString *textAndInputPrivacy = [NSString stringWithUTF8String:newProps.textAndInputPrivacy.c_str()];
   if (textAndInputPrivacy.length > 0) {
     if ([textAndInputPrivacy isEqualToString:@"MASK_SENSITIVE_INPUTS"]) {
-      self.sessionReplayPrivacyOverrides.nTextAndInputPrivacy = @0;
+      self.sessionReplayPrivacyOverrides.textAndInputPrivacy = FTTextAndInputPrivacyLevelOverrideMaskSensitiveInputs;
     } else if ([textAndInputPrivacy isEqualToString:@"MASK_ALL_INPUTS"]) {
-      self.sessionReplayPrivacyOverrides.nTextAndInputPrivacy = @1;
+      self.sessionReplayPrivacyOverrides.textAndInputPrivacy = FTTextAndInputPrivacyLevelOverrideMaskAllInputs;
     } else if ([textAndInputPrivacy isEqualToString:@"MASK_ALL"]) {
-      self.sessionReplayPrivacyOverrides.nTextAndInputPrivacy = @2;
+      self.sessionReplayPrivacyOverrides.textAndInputPrivacy = FTTextAndInputPrivacyLevelOverrideMaskAll;
     }
   }
   
@@ -52,11 +51,11 @@ using namespace facebook::react;
   NSString *imagePrivacy = [NSString stringWithUTF8String:newProps.imagePrivacy.c_str()];
   if (imagePrivacy.length > 0) {
     if ([imagePrivacy isEqualToString:@"MASK_NON_BUNDLED_ONLY"]) {
-      self.sessionReplayPrivacyOverrides.nImagePrivacy = @0;
+      self.sessionReplayPrivacyOverrides.imagePrivacy = FTImagePrivacyLevelOverrideMaskNonBundledOnly;
     } else if ([imagePrivacy isEqualToString:@"MASK_ALL"]) {
-      self.sessionReplayPrivacyOverrides.nImagePrivacy = @1;
+      self.sessionReplayPrivacyOverrides.imagePrivacy = FTImagePrivacyLevelOverrideMaskAll;
     } else if ([imagePrivacy isEqualToString:@"MASK_NONE"]) {
-      self.sessionReplayPrivacyOverrides.nImagePrivacy = @2;
+      self.sessionReplayPrivacyOverrides.imagePrivacy = FTImagePrivacyLevelOverrideMaskNone;
     }
   }
   
@@ -64,9 +63,9 @@ using namespace facebook::react;
   NSString *touchPrivacy = [NSString stringWithUTF8String:newProps.touchPrivacy.c_str()];
   if (touchPrivacy.length > 0) {
     if ([touchPrivacy isEqualToString:@"SHOW"]) {
-      self.sessionReplayPrivacyOverrides.nTouchPrivacy = @0;
+      self.sessionReplayPrivacyOverrides.touchPrivacy = FTTouchPrivacyLevelOverrideShow;
     } else if ([touchPrivacy isEqualToString:@"HIDE"]) {
-      self.sessionReplayPrivacyOverrides.nTouchPrivacy = @1;
+      self.sessionReplayPrivacyOverrides.touchPrivacy = FTTouchPrivacyLevelOverrideHide;
     }
   }
 

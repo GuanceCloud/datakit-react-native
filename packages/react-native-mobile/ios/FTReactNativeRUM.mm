@@ -17,7 +17,7 @@
 #import <UIKit/UIKit.h>
 #import "FTReactNativeUtils.h"
 #import "FTJSLongTaskMonitor.h"
-#import <GuanceSDK/FTVisitorIDConfig+Private.h>
+#import <GuanceSDK/FTVisitorIDConfig.h>
 #include <math.h>
 
 static FTVisitorIDConfig *FTVisitorIdConfigFromDictionary(id value, NSError **error) {
@@ -56,7 +56,7 @@ static FTVisitorIDConfig *FTVisitorIdConfigFromDictionary(id value, NSError **er
     if (error) *error = [NSError errorWithDomain:@"com.guance.rn.visitor-id-config" code:1 userInfo:@{NSLocalizedDescriptionKey: reason}];
     return nil;
   }
-  return [config validatedCopyWithError:error];
+  return config;
 }
 
 @interface FTReactNativeRUM ()

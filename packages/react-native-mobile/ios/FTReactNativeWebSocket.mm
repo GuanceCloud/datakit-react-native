@@ -4,8 +4,15 @@
 #import "FTReactNativeResource.h"
 #import <GuanceSDK/FTExternalDataManager.h>
 #import <GuanceSDK/FTURLSessionInterceptor.h>
-#import <GuanceSDK/FTURLSessionInterceptorProtocol.h>
 #import <React/RCTBridge.h>
+
+typedef BOOL (^FTWebSocketURLPredicate)(NSURL * _Nonnull url);
+
+// These filters are implemented by GuanceSDK 1.6.9 and are optional for the bridge.
+@interface FTURLSessionInterceptor (FTWebSocketResourceFilters)
+- (nullable FTWebSocketURLPredicate)resourceUrlHandler;
+- (nullable FTWebSocketURLPredicate)intakeUrlHandler;
+@end
 
 @interface FTReactNativeWebSocket ()
 // Retired capture sessions can finish after configuration disables/re-enables
@@ -16,7 +23,7 @@
 @property (nonatomic, copy) NSString *currentSession;
 // Capture the current native instance weakly. Cancellation must not call
 // +shared after shutdown and accidentally recreate an interceptor singleton.
-@property (nonatomic, weak) id<FTURLSessionInterceptorProtocol> resourceInterceptor;
+@property (nonatomic, weak) FTURLSessionInterceptor *resourceInterceptor;
 @end
 
 @implementation FTReactNativeWebSocket
@@ -106,12 +113,12 @@ RCT_REMAP_METHOD(startResource,
       [store startResource:key socketID:@(socketID) URL:url session:session sequence:sequence report:^{
         // The store invokes this block under its SDK lifecycle lock. Resolve
         // the singleton here, before shutdown can clear the native instance.
-        id<FTURLSessionInterceptorProtocol> interceptor = (id)[FTURLSessionInterceptor shared];
+        FTURLSessionInterceptor *interceptor = [FTURLSessionInterceptor shared];
         self.resourceInterceptor = interceptor;
-        FTResourceUrlHandler blocked = nil;
-        FTIntakeUrl allowed = nil;
-        if ([interceptor respondsToSelector:@selector(resourceUrlHandler)]) blocked = interceptor.resourceUrlHandler;
-        if ([interceptor respondsToSelector:@selector(intakeUrlHandler)]) allowed = interceptor.intakeUrlHandler;
+        FTWebSocketURLPredicate blocked = nil;
+        FTWebSocketURLPredicate allowed = nil;
+        if ([interceptor respondsToSelector:@selector(resourceUrlHandler)]) blocked = [interceptor resourceUrlHandler];
+        if ([interceptor respondsToSelector:@selector(intakeUrlHandler)]) allowed = [interceptor intakeUrlHandler];
         if (!FTWebSocketShouldCollectResource([NSURL URLWithString:url], blocked, allowed)) {
           // Cancel also leaves a terminal tombstone, so queued stop/add cannot
           // report a filtered Resource or retain its socket until expiry.

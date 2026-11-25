@@ -1,6 +1,6 @@
 #import "FTReactNativeSessionReplay.h"
-#import <GuanceSDK/FTRumSessionReplay.h>
-#import <GuanceSDK/FTSessionReplayConfig+Private.h>
+#import <GuanceSessionReplay/FTRumSessionReplay.h>
+#import <GuanceSessionReplay/FTSessionReplayConfig+FrameworkIntegration.h>
 #import <React/RCTConvert.h>
 #import "FTRCTTextViewRecorder.h"
 @implementation FTReactNativeSessionReplay

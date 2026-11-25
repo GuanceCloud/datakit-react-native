@@ -11,12 +11,12 @@
 #import <React/RCTRawTextShadowView.h>
 #import <React/RCTTextShadowView.h>
 #import <React/RCTVirtualTextShadowView.h>
-#import <GuanceSDK/FTSRWireframe.h>
-#import <GuanceSDK/FTViewAttributes.h>
-#import <GuanceSDK/FTSRUtils.h>
-#import <GuanceSDK/FTSystemColors.h>
-#import <GuanceSDK/FTViewTreeRecordingContext.h>
-#import <GuanceSDK/FTSRUtils.h>
+#import <GuanceSessionReplay/FTSRWireframe.h>
+#import <GuanceSessionReplay/FTViewAttributes.h>
+#import <GuanceSessionReplay/FTSRUtils.h>
+#import <GuanceSessionReplay/FTSystemColors.h>
+#import <GuanceSessionReplay/FTViewTreeRecordingContext.h>
+#import <GuanceSessionReplay/FTSRUtils.h>
 #import <React/RCTShadowView+Layout.h>
 #import "FTRCTFabricWrapper.h"
 

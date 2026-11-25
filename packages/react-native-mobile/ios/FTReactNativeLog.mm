@@ -9,7 +9,7 @@
 #import "FTReactNativeLog.h"
 #import <GuanceSDK/FTMobileAgent.h>
 #import <React/RCTConvert.h>
-#import <GuanceSDK/FTLogger+Private.h>
+#import <GuanceSDK/FTLogger.h>
 @implementation FTReactNativeLog
 RCT_EXPORT_MODULE()
 

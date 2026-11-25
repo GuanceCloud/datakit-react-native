@@ -16,7 +16,6 @@ typedef void (^RCTPromiseRejectBlock)(NSString *, NSString *, NSError *);
 - (NSDictionary *)getTraceHeaderWithUrl:(NSURL *)url;
 @end
 @interface FTExternalDataManager : NSObject
-@property (nonatomic, weak) id<FTExternalResourceProtocol> resourceDelegate;
 + (instancetype)sharedManager;
 - (NSDictionary *)getTraceHeaderWithUrl:(NSURL *)url;
 @end

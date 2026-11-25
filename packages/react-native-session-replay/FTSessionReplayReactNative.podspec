@@ -1,6 +1,9 @@
 require "json"
 
 package = JSON.parse(File.read(File.join(__dir__, "package.json")))
+core_manifest = Pod::Executable.execute_command('node', ['-p',
+  'require.resolve("@cloudcare/react-native-mobile/package.json", {paths: [process.argv[1]]})', __dir__]).strip
+require File.join(File.dirname(core_manifest), 'ios/native_xcframework')
 folly_compiler_flags = '-DFOLLY_NO_CONFIG -DFOLLY_MOBILE=1 -DFOLLY_USE_LIBCPP=1 -Wno-comma -Wno-shorten-64-to-32'
 
 Pod::Spec.new do |s|
@@ -11,14 +14,15 @@ Pod::Spec.new do |s|
   s.license      = package["license"]
   s.authors      = package["author"]
 
-  s.platforms    = { :ios => "10.0" }
+  s.platforms    = { :ios => "15.0" }
   s.source       = { :git => "https://github.com/GuanceCloud/datakit-react-native.git", :tag => "#{s.version}" }
 
   s.source_files = "ios/**/*.{h,m,mm,swift}"
+  s.frameworks = "GuanceSessionReplay"
 
   s.dependency "React-Core"
-  s.dependency "GuanceSDK", "1.6.9"
-  s.dependency "GuanceSDK/SessionReplay", "1.6.9"
+  s.dependency "React-RCTText"
+  s.dependency "FTMobileReactNativeSDK", package["version"]
 
   xcconfig = {
     "HEADER_SEARCH_PATHS" => "$(inherited) " +
