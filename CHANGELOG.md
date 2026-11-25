@@ -2,9 +2,11 @@
 > * [Android](https://github.com/GuanceCloud/datakit-android/blob/dev/ft-sdk/CHANGELOG.md)
 > * [iOS ](https://github.com/GuanceCloud/datakit-ios/blob/develop/CHANGELOG.md)
 
-# Unreleased
+# 0.4.4-beta.1
 
-* Upgraded compatibility to iOS `GuanceSDK 1.6.9`.
+* Upgraded Android dependencies to `ft-sdk 1.7.7-beta02` and `ft-native 1.1.5-beta01`, and the iOS dependency to `GuanceSDK 1.6.9`.
+* Android RUM now reports warm launches as `launch_warm` and uses the current process's foreground state for launch Actions, Long Tasks, and watchdog ANRs.
+* Android stores reusable native crash-report reserves in the app cache. Completed reports and active ANR traces stay in the existing files directory.
 * Added `FTRUMConfig.launchPrewarmInterval` for iOS `GuanceSDK 1.6.9` to configure the startup prewarm inference threshold in milliseconds. Defaults to `0`, preserving disabled duration-based inference.
 * Added `FTRUMConfig.enableNativeUserViewLoadingTime` for iOS `GuanceSDK 1.6.9` to disable automatic native View loading-time collection while preserving View tracking. Defaults to enabled and takes effect when `enableNativeUserView` is enabled.
 
