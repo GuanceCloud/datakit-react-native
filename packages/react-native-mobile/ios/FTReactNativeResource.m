@@ -5,7 +5,7 @@
 #import <TrueWatchSDK/FTResourceContentModel.h>
 #import <React/RCTConvert.h>
 
-static NSString * const FTReactNativeWebSocketErrorDomain = @"com.guance.react-native.websocket";
+static NSString * const FTReactNativeWebSocketErrorDomain = @"com.truewatch.react-native.websocket";
 
 void FTAddReactNativeResource(NSString *key, NSDictionary *content, NSDictionary *metrics) {
   if (key.length==0 || content.allKeys.count == 0) {
