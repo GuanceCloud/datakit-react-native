@@ -9,7 +9,7 @@ CACHE = Path('/private/tmp/native-adapter-cache')
 
 def native(platform, path):
     repo = CACHE / ('ssh_git_gitlab.jiagouyun.com_40022_cma_ft-sdk-' + platform + '.git')
-    tag = '1.6.9' if platform == 'ios' else 'agent_1.7.7-beta02'
+    tag = '1.6.9' if platform == 'ios' else 'agent_1.7.7-beta03'
     return subprocess.check_output(['git', '--git-dir=' + str(repo), 'show', tag + ':' + path], text=True)
 
 def ios(tmp):
