@@ -7,7 +7,6 @@
 * Updated Android dependencies to `ft-sdk 1.7.7` and `ft-native 1.1.5`, and the iOS dependency to `GuanceSDK 1.6.9`.
 * Android distinguishes warm launches (`launch_warm`) from returns to an existing Activity (`launch_hot`). Manual RUM Actions record the process state at the time of the call. Automatic Long Task and watchdog ANR tracking filters stalls that start in the background.
 * Fixed truncated Android native crash stacks, including arm64 frames with signed return addresses. Reusable crash-report reserves now use the app cache. Completed reports and active ANR traces stay in the existing files directory.
-* Added two iOS RUM settings. `launchPrewarmInterval` sets the prewarm inference threshold in milliseconds when native Action tracking is enabled (default `0`). Set `enableNativeUserViewLoadingTime` to `false` to disable automatic loading-time collection while keeping native View tracking enabled.
 
 # 0.4.4-beta.2
 
