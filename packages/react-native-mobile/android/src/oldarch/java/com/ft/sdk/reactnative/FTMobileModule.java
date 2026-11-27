@@ -39,6 +39,11 @@ public class FTMobileModule extends ReactContextBaseJavaModule {
   }
 
   @ReactMethod
+  public void resetVisitorId(Promise promise) {
+    impl.resetVisitorId(promise);
+  }
+
+  @ReactMethod
   public void unbindRUMUserData(Promise promise) {
     impl.unbindRUMUserData(promise);
   }
@@ -85,12 +90,12 @@ public class FTMobileModule extends ReactContextBaseJavaModule {
 
   @ReactMethod
   public void addListener(String eventName) {
-    impl.addListener(eventName);
+    // Required by NativeEventEmitter; Android does not need listener bookkeeping.
   }
 
   @ReactMethod
   public void removeListeners(double count) {
-    impl.removeListeners(count);
+    // Required by NativeEventEmitter; Android does not need listener bookkeeping.
   }
 
   @NonNull

@@ -2,8 +2,11 @@ package com.ft.sdk.reactnative;
 
 import com.ft.sdk.reactnative.BuildConfig;
 import com.facebook.react.bridge.Promise;
+import com.facebook.react.bridge.LifecycleEventListener;
+import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.bridge.ReadableMap;
+import com.facebook.react.common.LifecycleState;
 import com.ft.sdk.DetectFrequency;
 import com.ft.sdk.FTInTakeUrlHandler;
 import com.ft.sdk.FTRUMConfig;
@@ -11,6 +14,7 @@ import com.ft.sdk.FTRUMGlobalManager;
 import com.ft.sdk.FTSdk;
 import com.ft.sdk.RUMCacheDiscard;
 import com.ft.sdk.garble.bean.AppState;
+import com.ft.sdk.garble.bean.ViewTrackingType;
 import com.ft.sdk.garble.bean.NetStatusBean;
 import com.ft.sdk.garble.bean.ResourceParams;
 import com.ft.sdk.reactnative.utils.ReactNativeUtils;
@@ -18,18 +22,44 @@ import com.ft.sdk.reactnative.utils.ReactNativeUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-public class FTRUMImpl {
+public class FTRUMImpl implements LifecycleEventListener {
 
   private static final String DEFAULT_ERROR_TYPE = "reactnative_crash";
   public static final String NAME = "FTReactNativeRUM";
+  private final ReactApplicationContext reactContext;
+  private final JsLongTaskMonitor jsLongTaskMonitor;
+  private final AtomicBoolean destroyed = new AtomicBoolean();
+
+  public FTRUMImpl(ReactApplicationContext reactContext) {
+    this(reactContext, JsLongTaskMonitor.create(reactContext));
+  }
+
+  FTRUMImpl(
+    ReactApplicationContext reactContext,
+    JsLongTaskMonitor jsLongTaskMonitor
+  ) {
+    this.reactContext = reactContext;
+    this.jsLongTaskMonitor = jsLongTaskMonitor;
+    reactContext.addLifecycleEventListener(this);
+  }
 
   @ReactMethod
   public void setConfig(ReadableMap context, Promise promise) {
     Map<String, Object> map = context.toHashMap();
+    com.ft.sdk.FTVisitorIdConfig visitorIdConfig;
+    try {
+      visitorIdConfig = VisitorIdConfigMapper.fromMap(map.get("visitorIdConfig"));
+    } catch (IllegalArgumentException error) {
+      promise.reject("E_VISITOR_ID_CONFIG", error.getMessage(), error);
+      return;
+    }
     String rumAppId = (String) map.get("androidAppId");
     Double sampleRate = (Double) map.get("sampleRate");
+    Double sessionSamplingRate = (Double) map.get("sessionSamplingRate");
     Double sessionOnErrorSampleRate = (Double) map.get("sessionOnErrorSampleRate");
+    Double sessionOnErrorSamplingRate = (Double) map.get("sessionOnErrorSamplingRate");
 
     Boolean enableNativeUserAction = (Boolean) map.get("enableNativeUserAction");
     Boolean enableNativeUserView = (Boolean) map.get("enableNativeUserView");
@@ -39,6 +69,8 @@ public class FTRUMImpl {
     Boolean enableTrackNativeAppANR = (Boolean) map.get("enableTrackNativeAppANR");
     Boolean enableTrackNativeFreeze = (Boolean) map.get("enableTrackNativeFreeze");
     Double nativeFreezeDurationMs = (Double) map.get("nativeFreezeDurationMs");
+    Boolean enableLongTask = (Boolean) map.get("enableLongTask");
+    Double longTaskThresholdMs = (Double) map.get("longTaskThresholdMs");
     Integer monitorType = ReactNativeUtils.convertToNativeInt(map.get("errorMonitorType"));
     Integer deviceMonitorType = ReactNativeUtils.convertToNativeInt(map.get("deviceMonitorType"));
     Integer detectFrequency = ReactNativeUtils.convertToNativeInt(map.get("detectFrequency"));
@@ -48,12 +80,16 @@ public class FTRUMImpl {
     Boolean enableTraceWebView = (Boolean) map.get("enableTraceWebView");
     ArrayList<String> allowWebViewHost = (ArrayList<String>) map.get("allowWebViewHost");
 
-    FTRUMConfig rumConfig = new FTRUMConfig().setRumAppId(rumAppId);
-    if (sampleRate != null) {
-      rumConfig.setSamplingRate(sampleRate.floatValue());
+    FTRUMConfig rumConfig = new FTRUMConfig().setRumAppId(rumAppId).setVisitorIdConfig(visitorIdConfig);
+    if (sessionSamplingRate != null) {
+      rumConfig.setSessionSamplingRate(sessionSamplingRate.floatValue());
+    } else if (sampleRate != null) {
+      rumConfig.setSessionSamplingRate((float) (sampleRate * 100.0));
     }
-    if (sessionOnErrorSampleRate != null) {
-      rumConfig.setSessionErrorSampleRate(sessionOnErrorSampleRate.floatValue());
+    if (sessionOnErrorSamplingRate != null) {
+      rumConfig.setSessionOnErrorSamplingRate(sessionOnErrorSamplingRate.floatValue());
+    } else if (sessionOnErrorSampleRate != null) {
+      rumConfig.setSessionOnErrorSamplingRate((float) (sessionOnErrorSampleRate * 100.0));
     }
     if (enableNativeUserAction != null) {
       rumConfig.setEnableTraceUserAction(enableNativeUserAction);
@@ -131,12 +167,71 @@ public class FTRUMImpl {
     if (allowWebViewHost != null) {
       String[] allowWebViewHostArr = new String[allowWebViewHost.size()];
       allowWebViewHost.toArray(allowWebViewHostArr);
+      // Let the native SDK apply legacy hosts only when base hosts are omitted.
       rumConfig.setAllowWebViewHost(allowWebViewHostArr);
     }
 
     FTSdk.initRUMWithConfig(rumConfig);
+    double configuredThresholdMilliseconds = longTaskThresholdMs != null
+      ? longTaskThresholdMs
+      : 100;
+    double thresholdMilliseconds = Boolean.TRUE.equals(enableLongTask)
+      ? configuredThresholdMilliseconds
+      : 0;
+    jsLongTaskMonitor.setThresholdMilliseconds(thresholdMilliseconds);
+    if (
+      thresholdMilliseconds > 0 &&
+      reactContext.getLifecycleState() == LifecycleState.RESUMED
+    ) {
+      jsLongTaskMonitor.start();
+    } else {
+      jsLongTaskMonitor.stop();
+    }
     //LogUtils.d("configCheck","rumConfig:"+new Gson().toJson(rumConfig));
     promise.resolve(null);
+  }
+
+  @ReactMethod
+  public void stopLongTaskTracking(final Promise promise) {
+    jsLongTaskMonitor.disable(new Runnable() {
+      @Override
+      public void run() {
+        promise.resolve(null);
+      }
+    });
+  }
+
+  public boolean setLongTaskContext(ReadableMap context) {
+    if (destroyed.get()) {
+      return false;
+    }
+    jsLongTaskMonitor.setBridgeContext(context == null ? null : context.toHashMap());
+    return true;
+  }
+
+  public void destroy() {
+    if (!destroyed.compareAndSet(false, true)) {
+      return;
+    }
+    reactContext.removeLifecycleEventListener(this);
+    jsLongTaskMonitor.disable(null);
+  }
+
+  @Override
+  public void onHostResume() {
+    if (!destroyed.get()) {
+      jsLongTaskMonitor.start();
+    }
+  }
+
+  @Override
+  public void onHostPause() {
+    jsLongTaskMonitor.stop();
+  }
+
+  @Override
+  public void onHostDestroy() {
+    jsLongTaskMonitor.stop();
   }
 
   @ReactMethod
@@ -156,6 +251,36 @@ public class FTRUMImpl {
     } else {
       FTRUMGlobalManager.get().addAction(actionName, actionType);
     }
+    promise.resolve(null);
+  }
+
+  @ReactMethod
+  public void onCreateViewWithLoadStart(String viewName, double duration, double loadStartEpochMs, Promise promise) {
+    long nanoseconds = ViewTiming.durationNanoseconds(duration);
+    FTRUMGlobalManager.get().onCreateView(viewName, nanoseconds,
+        nanoseconds > 0 ? ViewTiming.epochNanoseconds(loadStartEpochMs) : 0);
+    promise.resolve(null);
+  }
+
+  @ReactMethod
+  public void startViewWithTrackingType(String viewName, ReadableMap map, double trackingType, Promise promise) {
+    if (trackingType != 0 && trackingType != 1) {
+      promise.reject("E_VIEW_TRACKING_TYPE", "trackingType must be Manual (0) or Automatic (1)");
+      return;
+    }
+    FTRUMGlobalManager.get().startView(viewName, map == null ? null : map.toHashMap(),
+        trackingType == 1 ? ViewTrackingType.AUTOMATIC : ViewTrackingType.MANUAL);
+    promise.resolve(null);
+  }
+
+  @ReactMethod
+  public void updateViewLoadingTime(double duration, Promise promise) {
+    if (Double.isNaN(duration) || Double.isInfinite(duration) || duration < 0
+        || duration > 9007199254740991d || duration != Math.floor(duration)) {
+      promise.reject("E_VIEW_LOADING_TIME", "duration must be a non-negative safe integer in nanoseconds");
+      return;
+    }
+    FTRUMGlobalManager.get().updateLoadTime((long) duration);
     promise.resolve(null);
   }
 

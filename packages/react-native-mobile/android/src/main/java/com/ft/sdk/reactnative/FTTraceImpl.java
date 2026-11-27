@@ -21,13 +21,16 @@ public class FTTraceImpl {
   public void setConfig(ReadableMap context, Promise promise) {
     Map<String, Object> map = context.toHashMap();
     Double sampleRate = (Double) map.get("sampleRate");
+    Double traceSamplingRate = (Double) map.get("traceSamplingRate");
     Integer traceType = ReactNativeUtils.convertToNativeInt(map.get("traceType"));
     Boolean enableLinkRUMData = (Boolean) map.get("enableLinkRUMData");
     Boolean enableNativeAutoTrace = (Boolean) map.get("enableNativeAutoTrace");
 
     FTTraceConfig traceConfig = new FTTraceConfig();
-    if (sampleRate != null) {
-      traceConfig.setSamplingRate(sampleRate.floatValue());
+    if (traceSamplingRate != null) {
+      traceConfig.setTraceSamplingRate(traceSamplingRate.floatValue());
+    } else if (sampleRate != null) {
+      traceConfig.setTraceSamplingRate((float) (sampleRate * 100.0));
     }
 
     if (traceType != null) {
@@ -71,6 +74,10 @@ public class FTTraceImpl {
 
   @ReactMethod
   public void getTraceHeaderFields(String url, String key, Promise promise) {
+    promise.resolve(getTraceHeaderFieldsSync(url, key));
+  }
+
+  public WritableNativeMap getTraceHeaderFieldsSync(String url, String key) {
     HashMap<String, String> hashMap = null;
     if (key == null) {
       hashMap = FTTraceManager.get().getTraceHeader(url);
@@ -84,6 +91,6 @@ public class FTTraceImpl {
         map.putString(entry.getKey(), entry.getValue());
       }
     }
-    promise.resolve(map);
+    return map;
   }
 }

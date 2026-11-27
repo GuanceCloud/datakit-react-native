@@ -9,6 +9,10 @@ export interface Spec extends TurboModule {
    * @returns a Promise.
    */
   setConfig(config: Object): Promise<void>;
+  /** Internal synchronous snapshot used only by native JS long task reporting. */
+  setLongTaskContext(context: Object): boolean;
+  /** Stops the internal JavaScript long task monitor before SDK shutdown. */
+  stopLongTaskTracking(): Promise<void>;
   /**
    * Start RUM Action.
    * RUM will bind Resource, Error, LongTask events that may be triggered by this Action.
@@ -39,10 +43,24 @@ export interface Spec extends TurboModule {
   /**
    * view load duration.
    * @param viewName view name
-   * @param loadTime view load duration
+   * @param loadTime monotonic view load duration in nanoseconds
    * @returns a Promise.
    */
   onCreateView(viewName: string, loadTime: number): Promise<void>;
+  /** Replace the current View's loading duration; non-negative safe integer nanoseconds. */
+  updateViewLoadingTime(duration: number): Promise<void>;
+  /** Framework integration: duration in ns; epoch start in ms, converted natively. */
+  onCreateViewWithLoadStart(
+    viewName: string,
+    loadTime: number,
+    loadStartEpochMs: number
+  ): Promise<void>;
+  /** Framework integration: Manual = 0, Automatic = 1. */
+  startViewWithTrackingType(
+    viewName: string,
+    property: Object | undefined,
+    trackingType: number
+  ): Promise<void>;
   /**
    * view start.
    * @param viewName page name

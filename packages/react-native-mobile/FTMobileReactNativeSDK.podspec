@@ -16,10 +16,12 @@ Pod::Spec.new do |s|
 
 
   s.source_files = "ios/**/*.{h,m,mm,swift}"
+  s.private_header_files = "ios/FTJSLongTaskMonitor.h", "ios/FTWebSocketMetadataStore.h", "ios/FTReactNativeWebSocket.h", "ios/FTReactNativeResource.h", "ios/FTWebSocketResourceData.h"
+  s.frameworks = "CFNetwork"
 
 
   s.dependency "React-Core"
-  s.dependency 'FTMobileSDK', '1.6.5'
+  s.dependency 'GuanceSDK', '1.6.9'
   
     xcconfig = {
     "HEADER_SEARCH_PATHS" => "$(inherited) " +

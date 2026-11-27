@@ -3,7 +3,10 @@ import {
   NativeEventEmitter,
   NativeModules,
 } from 'react-native';
+import type { Spec as NativeFTMobileReactNativeSpec } from './specs/NativeFTMobileReactNative';
+import type { Spec as NativeFTReactNativeRUMSpec } from './specs/NativeFTReactNativeRUM';
 import { version as sdkVersion } from './version';
+import { FTRumWebSocketTracking } from './rum/FTRumWebSocketTracking';
 
 /**
  * Bridge context manager for managing shared properties across RUM and Logger modules
@@ -13,6 +16,7 @@ import { version as sdkVersion } from './version';
 class BridgeContextManager {
   private static instance: BridgeContextManager;
   private properties: Map<string, any> = new Map();
+  private longTaskContextEnabled = false;
 
   private constructor() {
     // Initialize with SDK version information
@@ -55,8 +59,32 @@ class BridgeContextManager {
       Object.entries(properties).forEach(([key, value]) => {
         this.properties.set(key, value);
       });
+      if (this.longTaskContextEnabled) {
+        this.syncLongTaskContext();
+      }
     } catch (error) {
       console.warn('Failed to append bridge context:', error);
+    }
+  }
+
+  public configureLongTaskContext(enabled: boolean): void {
+    this.longTaskContextEnabled = enabled;
+    if (enabled) {
+      this.syncLongTaskContext();
+    }
+  }
+
+  private syncLongTaskContext(): void {
+    try {
+      // Apply the snapshot before JS can block. An async native call may run after
+      // the frame that detects the long task and attach stale context to it.
+      const rum: NativeFTReactNativeRUMSpec =
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        require('./specs/NativeFTReactNativeRUM').default;
+      rum.setLongTaskContext(this.mergeWithLocalPropertiesSync());
+    } catch (error) {
+      // Context synchronization must not make a destroyed/older bridge crash the host.
+      console.warn('Failed to sync JS long task bridge context:', error);
     }
   }
 
@@ -135,6 +163,8 @@ export type FTRemoteConfigOverrideMatch = {
 /**
  * Values that can be modified by remote config override rules.
  * These values will adjust the fetched remote configuration before it is applied.
+ * Omitted fields are not changed by this rule. Sampling percentages use [0, 100]
+ * and support fractions (12.5 means 12.5%); legacy probabilities use [0, 1].
  */
 export type FTRemoteConfigOverrideValues = {
   env?: string;
@@ -143,7 +173,21 @@ export type FTRemoteConfigOverrideValues = {
   compressIntakeRequests?: boolean;
   syncPageSize?: number;
   syncSleepTime?: number;
+  /** RUM session sampling percentage override in [0, 100]; takes precedence over rumSampleRate, including 0. */
+  sessionSamplingRate?: number;
+  /** Error session sampling percentage override in [0, 100]; takes precedence over rumSessionOnErrorSampleRate, including 0. */
+  sessionOnErrorSamplingRate?: number;
+  /** Trace sampling percentage override in [0, 100]; takes precedence over traceSampleRate, including 0. */
+  traceSamplingRate?: number;
+  /** Log sampling percentage override in [0, 100]; takes precedence over logSampleRate, including 0. */
+  logSamplingRate?: number;
+  /** Session Replay sampling percentage override in [0, 100]; fractional percentages are supported. */
+  sessionReplaySamplingRate?: number;
+  /** Error replay sampling percentage override in [0, 100]; fractional percentages are supported. */
+  sessionReplayOnErrorSamplingRate?: number;
+  /** @deprecated Use sessionSamplingRate. Legacy RUM probability override in [0, 1]; 0.125 maps to 12.5%. */
   rumSampleRate?: number;
+  /** @deprecated Use sessionOnErrorSamplingRate. Legacy error session probability override in [0, 1]. */
   rumSessionOnErrorSampleRate?: number;
   rumEnableTraceUserAction?: boolean;
   rumEnableTraceUserView?: boolean;
@@ -155,12 +199,15 @@ export type FTRemoteConfigOverrideValues = {
   rumEnableTrackAppANR?: boolean;
   rumEnableTraceWebView?: boolean;
   rumAllowWebViewHost?: Array<string>;
+  /** @deprecated Use traceSamplingRate. Legacy Trace probability override in [0, 1]. */
   traceSampleRate?: number;
   traceEnableAutoTrace?: boolean;
   traceType?: string;
+  /** @deprecated Use logSamplingRate. Legacy log probability override in [0, 1]. */
   logSampleRate?: number;
   logLevelFilters?: Array<string>;
   logEnableCustomLog?: boolean;
+  logEnableWebViewLog?: boolean;
   logEnableConsoleLog?: boolean;
 };
 
@@ -241,6 +288,10 @@ export interface FTMobileConfig {
   compressIntakeRequests?: boolean;
   enableDataFilter?: boolean;
   dataFilters?: Record<string, Array<string>>;
+  /** Shared WebView host allowlist for RUM and Log. Omitted uses the legacy RUM
+   * config; null allows every host; [] disables bridge access. Remote config wins.
+   */
+  allowWebViewHost?: Array<string> | null;
   globalContext?: object;
   groupIdentifiers?: Array<string>;
   enableLimitWithDbSize?: boolean;
@@ -292,6 +343,8 @@ type FTMobileReactNativeType = {
    * @returns a Promise.
    */
   unbindRUMUserData(): Promise<void>;
+  /** Rotate the native anonymous Visitor ID for subsequent requests. */
+  resetVisitorId(): Promise<void>;
   /**
    * Add custom global parameters. Applies to RUM and Log data
    * @param context custom global parameters.
@@ -361,8 +414,10 @@ type FTMobileReactNativeType = {
 
 class FTMobileReactNativeWrapper implements FTMobileReactNativeType {
   /* eslint-disable @typescript-eslint/no-var-requires */
-  private sdk: FTMobileReactNativeType =
+  private sdk: NativeFTMobileReactNativeSpec =
     require('./specs/NativeFTMobileReactNative').default;
+  private rum: NativeFTReactNativeRUMSpec =
+    require('./specs/NativeFTReactNativeRUM').default;
   /* eslint-enable @typescript-eslint/no-var-requires */
 
   private emitter: NativeEventEmitter | null = null;
@@ -385,7 +440,12 @@ class FTMobileReactNativeWrapper implements FTMobileReactNativeType {
     ) {
       config.datakitUrl = config.serverUrl;
     }
-    return this.sdk.sdkConfig(config);
+    const nativeConfig = { ...config };
+    // Keep undefined equivalent to omission; explicit null overrides legacy hosts.
+    if (nativeConfig.allowWebViewHost === undefined) {
+      delete nativeConfig.allowWebViewHost;
+    }
+    return this.sdk.sdkConfig(nativeConfig);
   }
   setDatakitURL(datakitUrl: string): Promise<void> {
     return this.sdk.setDatakitURL(datakitUrl);
@@ -400,6 +460,9 @@ class FTMobileReactNativeWrapper implements FTMobileReactNativeType {
     extra?: object
   ): Promise<void> {
     return this.sdk.bindRUMUserData(userId, userName, userEmail, extra);
+  }
+  resetVisitorId(): Promise<void> {
+    return this.sdk.resetVisitorId();
   }
   unbindRUMUserData(): Promise<void> {
     return this.sdk.unbindRUMUserData();
@@ -419,24 +482,33 @@ class FTMobileReactNativeWrapper implements FTMobileReactNativeType {
   flushSyncData(): Promise<void> {
     return this.sdk.flushSyncData();
   }
-  shutDown(): Promise<void> {
-    return this.sdk.shutDown();
+  async shutDown(): Promise<void> {
+    bridgeContextManager.configureLongTaskContext(false);
+    try {
+      FTRumWebSocketTracking.shutDown();
+      await this.rum.stopLongTaskTracking();
+    } finally {
+      await this.sdk.shutDown();
+    }
   }
   clearAllData(): Promise<void> {
     return this.sdk.clearAllData();
   }
   appendBridgeContext(properties: Record<string, any>): void {
-    // Use bridgeContextManager to store properties in JavaScript and send to native SDK
+    // Store properties in JS and update the native long task snapshot when enabled.
     bridgeContextManager.appendBridgeContext(properties);
   }
   updateRemoteConfig(): Promise<FTRemoteConfigResult> {
-    return this.sdk.updateRemoteConfig();
+    return this.sdk.updateRemoteConfig() as Promise<FTRemoteConfigResult>;
   }
   updateRemoteConfigWithMiniUpdateInterval(
     interval: number,
     rules?: Array<FTRemoteConfigOverrideRule>
   ): Promise<FTRemoteConfigResult> {
-    return this.sdk.updateRemoteConfigWithMiniUpdateInterval(interval, rules);
+    return this.sdk.updateRemoteConfigWithMiniUpdateInterval(
+      interval,
+      rules
+    ) as Promise<FTRemoteConfigResult>;
   }
   addRemoteConfigListener(
     listener: (result: FTRemoteConfigResult) => void

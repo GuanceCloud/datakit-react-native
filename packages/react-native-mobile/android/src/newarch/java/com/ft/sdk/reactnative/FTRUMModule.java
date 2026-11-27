@@ -9,16 +9,41 @@ import com.facebook.react.bridge.ReadableMap;
 
 public class FTRUMModule extends NativeFTReactNativeRUMSpec {
 
-  private final FTRUMImpl impl = new FTRUMImpl();
+  private final FTRUMImpl impl;
 
   public FTRUMModule(ReactApplicationContext reactContext) {
     super(reactContext);
+    impl = new FTRUMImpl(reactContext);
   }
 
   @Override
   @ReactMethod
   public void setConfig(ReadableMap context, Promise promise) {
     impl.setConfig(context, promise);
+  }
+
+  @Override
+  @ReactMethod
+  public void stopLongTaskTracking(Promise promise) {
+    impl.stopLongTaskTracking(promise);
+  }
+
+  @Override
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  public boolean setLongTaskContext(ReadableMap context) {
+    return impl.setLongTaskContext(context);
+  }
+
+  @Override
+  public void invalidate() {
+    impl.destroy();
+    super.invalidate();
+  }
+
+  @Override
+  public void onCatalystInstanceDestroy() {
+    impl.destroy();
+    super.onCatalystInstanceDestroy();
   }
 
   @Override
@@ -31,6 +56,24 @@ public class FTRUMModule extends NativeFTReactNativeRUMSpec {
   @ReactMethod
   public void addAction(String actionName, String actionType, ReadableMap map, Promise promise) {
     impl.addAction(actionName, actionType, map, promise);
+  }
+
+  @Override
+  @ReactMethod
+  public void onCreateViewWithLoadStart(String viewName, double duration, double loadStartEpochMs, Promise promise) {
+    impl.onCreateViewWithLoadStart(viewName, duration, loadStartEpochMs, promise);
+  }
+
+  @Override
+  @ReactMethod
+  public void startViewWithTrackingType(String viewName, ReadableMap map, double trackingType, Promise promise) {
+    impl.startViewWithTrackingType(viewName, map, trackingType, promise);
+  }
+
+  @Override
+  @ReactMethod
+  public void updateViewLoadingTime(double duration, Promise promise) {
+    impl.updateViewLoadingTime(duration, promise);
   }
 
   @Override

@@ -7,20 +7,90 @@
 //
 
 #import "FTReactNativeRUM.h"
-#import <FTMobileSDK/FTMobileAgent.h>
-#import <FTMobileSDK/FTExternalDataManager.h>
-#import <FTMobileSDK/FTResourceMetricsModel.h>
-#import <FTMobileSDK/FTResourceContentModel.h>
+#import <GuanceSDK/FTMobileAgent.h>
+#import <GuanceSDK/FTExternalDataManager.h>
+#import <GuanceSDK/FTExternalDataManager+FrameworkIntegration.h>
+#import "FTReactNativeViewTiming.h"
+#import "FTReactNativeResource.h"
 #import <React/RCTConvert.h>
+#import <React/RCTBridge.h>
+#import <UIKit/UIKit.h>
 #import "FTReactNativeUtils.h"
+#import "FTJSLongTaskMonitor.h"
+#import <GuanceSDK/FTVisitorIDConfig+Private.h>
+#include <math.h>
+
+static FTVisitorIDConfig *FTVisitorIdConfigFromDictionary(id value, NSError **error) {
+  if (!value || value == NSNull.null) return nil;
+  NSString *reason = nil;
+  FTVisitorIDConfig *config = [FTVisitorIDConfig new];
+  if (![value isKindOfClass:NSDictionary.class]) {
+    reason = @"visitorIdConfig must be an object";
+  } else {
+    NSDictionary *map = value;
+    config.header = [map[@"header"] isKindOfClass:NSString.class] ? map[@"header"] : nil;
+    id hours = map[@"ttlHours"];
+    if (hours) {
+      double milliseconds = [hours isKindOfClass:NSNumber.class] ? [hours doubleValue] * 3600000 : NAN;
+      if (!isfinite(milliseconds) || milliseconds < 1 || milliseconds >= 9223372036854775807.0) reason = @"Visitor ID TTL is out of range";
+      else config.ttlHours = [hours doubleValue];
+    }
+    for (NSString *key in @[@"urlPrefixes", @"regularExpressions"]) {
+      id rules = map[key];
+      if (!rules) continue;
+      if (![rules isKindOfClass:NSArray.class]) { reason = @"Visitor ID rules must be arrays"; break; }
+      for (id rule in rules) {
+        if (![rule isKindOfClass:NSString.class] || [rule length] == 0) { reason = @"Invalid Visitor ID rule"; break; }
+        if ([key isEqualToString:@"urlPrefixes"]) {
+          [config addMatchWithURLPrefix:rule];
+        } else {
+          NSRegularExpression *expression = [NSRegularExpression regularExpressionWithPattern:rule options:0 error:error];
+          if (!expression) return nil;
+          [config addMatchWithRegularExpression:expression];
+        }
+      }
+      if (reason) break;
+    }
+  }
+  if (reason) {
+    if (error) *error = [NSError errorWithDomain:@"com.guance.rn.visitor-id-config" code:1 userInfo:@{NSLocalizedDescriptionKey: reason}];
+    return nil;
+  }
+  return [config validatedCopyWithError:error];
+}
+
+@interface FTReactNativeRUM ()
+@property (atomic, strong, nullable) FTJSLongTaskMonitor *jsLongTaskMonitor;
+- (FTJSLongTaskMonitor *)getOrCreateLongTaskMonitor;
+@end
+
 
 @implementation FTReactNativeRUM
+@synthesize bridge = _bridge;
 RCT_EXPORT_MODULE()
+RCT_EXPORT_BLOCKING_SYNCHRONOUS_METHOD(setLongTaskContext:(NSDictionary *)context) {
+  [[self getOrCreateLongTaskMonitor] setBridgeContext:context ?: @{}];
+  return @YES;
+}
+
+- (FTJSLongTaskMonitor *)getOrCreateLongTaskMonitor {
+  @synchronized (self) {
+    if (self.jsLongTaskMonitor == nil) {
+      self.jsLongTaskMonitor = [FTJSLongTaskMonitor monitorWithBridge:self.bridge];
+    }
+    return self.jsLongTaskMonitor;
+  }
+}
 RCT_REMAP_METHOD(setConfig,
                  context:(NSDictionary *)context
                  findEventsWithResolver:(RCTPromiseResolveBlock)resolve
                  rejecter:(RCTPromiseRejectBlock)reject){
   [self setConfig:context resolve:resolve reject:reject];
+}
+RCT_REMAP_METHOD(stopLongTaskTracking,
+                 stopLongTaskTrackingWithResolver:(RCTPromiseResolveBlock)resolve
+                 rejecter:(RCTPromiseRejectBlock)reject){
+  [self stopLongTaskTracking:resolve reject:reject];
 }
 RCT_REMAP_METHOD(startAction,
                  actionName:(NSString *)actionName actionType:(NSString *)actionType property:(NSDictionary *)property
@@ -39,6 +109,21 @@ RCT_REMAP_METHOD(onCreateView,
                  findEventsWithResolver:(RCTPromiseResolveBlock)resolve
                  rejecter:(RCTPromiseRejectBlock)reject){
   [self onCreateView:viewName loadTime:loadTime resolve:resolve reject:reject];
+}
+RCT_REMAP_METHOD(onCreateViewWithLoadStart,
+                 viewName:(NSString *)viewName loadTime:(double)loadTime loadStartEpochMs:(double)loadStartEpochMs
+                 findEventsWithResolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  [self onCreateViewWithLoadStart:viewName loadTime:loadTime loadStartEpochMs:loadStartEpochMs resolve:resolve reject:reject];
+}
+RCT_REMAP_METHOD(updateViewLoadingTime,
+                 duration:(double)duration
+                 findEventsWithResolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  [self updateViewLoadingTime:duration resolve:resolve reject:reject];
+}
+RCT_REMAP_METHOD(startViewWithTrackingType,
+                 viewName:(NSString *)viewName property:(NSDictionary *)property trackingType:(double)trackingType
+                 findEventsWithResolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  [self startViewWithTrackingType:viewName property:property trackingType:trackingType resolve:resolve reject:reject];
 }
 RCT_REMAP_METHOD(startView,
                   viewName:(NSString *)viewName property:(NSDictionary *)property
@@ -88,6 +173,33 @@ RCT_REMAP_METHOD(addResource,
 }
 #endif
 
+- (instancetype)init {
+  self = [super init];
+  if (self) {
+    [[NSNotificationCenter defaultCenter]
+      addObserver:self
+      selector:@selector(applicationDidBecomeActive:)
+      name:UIApplicationDidBecomeActiveNotification
+      object:nil];
+    [[NSNotificationCenter defaultCenter]
+      addObserver:self
+      selector:@selector(applicationWillResignActive:)
+      name:UIApplicationWillResignActiveNotification
+      object:nil];
+  }
+  return self;
+}
+
+- (void)invalidate {
+  [[NSNotificationCenter defaultCenter] removeObserver:self];
+  [self.jsLongTaskMonitor disableWithCompletion:nil];
+}
+
+- (void)dealloc {
+  [[NSNotificationCenter defaultCenter] removeObserver:self];
+  [_jsLongTaskMonitor disableWithCompletion:nil];
+}
+
 - (void)addAction:(NSString *)actionName actionType:(NSString *)actionType property:(NSDictionary *)property resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject { 
   [[FTExternalDataManager sharedManager] addAction:actionName actionType:actionType property:property];
   resolve(nil);
@@ -104,29 +216,22 @@ RCT_REMAP_METHOD(addResource,
 }
 
 - (void)addResource:(NSString *)key resource:(NSDictionary *)content metrics:(NSDictionary *)metrics resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject { 
-  if (key.length==0 || content.allKeys.count == 0) {
-      return;
-  }
-  FTResourceMetricsModel *metricsModel = nil;
-  if (metrics.allKeys.count>0) {
-      metricsModel = [[FTResourceMetricsModel alloc]init];
-      metricsModel.duration = [RCTConvert NSNumber:metrics[@"duration"]];
-      metricsModel.resource_dns = [RCTConvert NSNumber:metrics[@"resource_dns"]];
-      metricsModel.resource_tcp = [RCTConvert NSNumber:metrics[@"resource_tcp"]];
-      metricsModel.resource_ssl = [RCTConvert NSNumber:metrics[@"resource_ssl"]];
-      metricsModel.resource_ttfb = [RCTConvert NSNumber:metrics[@"resource_ttfb"]];
-      metricsModel.resource_trans = [RCTConvert NSNumber:metrics[@"resource_trans"]];
-      metricsModel.resource_first_byte = [RCTConvert NSNumber:metrics[@"resource_first_byte"]];
-  }
-  FTResourceContentModel *contentModel = [[FTResourceContentModel alloc]init];
-  contentModel.url = [RCTConvert NSURL:content[@"url"]];
-  contentModel.httpMethod = [RCTConvert NSString:content[@"httpMethod"]];
-  contentModel.requestHeader = [RCTConvert NSDictionary:content[@"requestHeader"]];
-  contentModel.responseHeader = [RCTConvert NSDictionary:content[@"responseHeader"]];
-  contentModel.responseBody = [RCTConvert NSString:content[@"responseBody"]];
-  contentModel.httpStatusCode = [RCTConvert int:content[@"resourceStatus"]];
+  FTAddReactNativeResource(key, content, metrics);
+  resolve(nil);
+}
 
-  [[FTExternalDataManager sharedManager] addResourceWithKey:key metrics:metricsModel content:contentModel];
+- (void)onCreateViewWithLoadStart:(NSString *)viewName loadTime:(double)loadTime loadStartEpochMs:(double)loadStartEpochMs resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+  NSNumber *duration = FTViewDurationNanoseconds(loadTime);
+  [[FTExternalDataManager sharedManager] onCreateView:viewName loadTime:duration loadStartEpochNs:duration.longLongValue > 0 ? FTViewEpochNanoseconds(loadStartEpochMs) : nil];
+  resolve(nil);
+}
+
+- (void)startViewWithTrackingType:(NSString *)viewName property:(NSDictionary *)property trackingType:(double)trackingType resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+  if (trackingType != 0 && trackingType != 1) {
+    reject(@"E_VIEW_TRACKING_TYPE", @"trackingType must be Manual (0) or Automatic (1)", nil);
+    return;
+  }
+  [[FTExternalDataManager sharedManager] startViewWithName:viewName property:property trackingType:(FTRUMViewTrackingType)(NSInteger)trackingType];
   resolve(nil);
 }
 
@@ -135,20 +240,49 @@ RCT_REMAP_METHOD(addResource,
   resolve(nil);
 }
 
+- (void)updateViewLoadingTime:(double)duration resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+  if (!isfinite(duration) || duration < 0 || duration > 9007199254740991.0 || duration != floor(duration)) {
+    reject(@"E_VIEW_LOADING_TIME", @"duration must be a non-negative safe integer in nanoseconds", nil);
+    return;
+  }
+  [[FTExternalDataManager sharedManager] updateViewLoadingTime:@((int64_t)duration)];
+  resolve(nil);
+}
+
 - (void)setConfig:(NSDictionary *)context resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+  NSError *visitorError = nil;
+  FTVisitorIDConfig *visitorConfig = FTVisitorIdConfigFromDictionary(context[@"visitorIdConfig"], &visitorError);
+  if (visitorError) { reject(@"E_VISITOR_ID_CONFIG", visitorError.localizedDescription, visitorError); return; }
   NSString *rumAppId = [RCTConvert NSString:context[@"iOSAppId"]];
   FTRumConfig *rumConfig = [[FTRumConfig alloc]initWithAppid:rumAppId];
-  if ([context.allKeys containsObject:@"sampleRate"]) {
-    rumConfig.samplerate  = [RCTConvert double:context[@"sampleRate"]]*100;
+  rumConfig.visitorIDConfig = visitorConfig;
+  if ([context.allKeys containsObject:@"sessionSamplingRate"]) {
+    rumConfig.sessionSamplingRate = [RCTConvert double:context[@"sessionSamplingRate"]];
+  } else if ([context.allKeys containsObject:@"sampleRate"]) {
+    rumConfig.sessionSamplingRate = [RCTConvert double:context[@"sampleRate"]] * 100;
   }
-  if ([context.allKeys containsObject:@"sessionOnErrorSampleRate"]) {
-    rumConfig.sessionOnErrorSampleRate  = [RCTConvert double:context[@"sessionOnErrorSampleRate"]]*100;
+  if ([context.allKeys containsObject:@"sessionOnErrorSamplingRate"]) {
+    rumConfig.sessionOnErrorSamplingRate = [RCTConvert double:context[@"sessionOnErrorSamplingRate"]];
+  } else if ([context.allKeys containsObject:@"sessionOnErrorSampleRate"]) {
+    rumConfig.sessionOnErrorSamplingRate = [RCTConvert double:context[@"sessionOnErrorSampleRate"]] * 100;
+  }
+  id prewarmValue = context[@"launchPrewarmInterval"];
+  if ([prewarmValue isKindOfClass:NSNumber.class]) {
+    double interval = [prewarmValue doubleValue];
+    // Validate before converting to NSInteger; native timing converts milliseconds to nanoseconds.
+    if (isfinite(interval) && interval >= 0 && floor(interval) == interval &&
+        interval <= INT64_MAX / 1000000ULL) {
+      rumConfig.launchPrewarmInterval = (NSInteger)interval;
+    }
   }
   if ([context.allKeys containsObject:@"enableNativeUserAction"]) {
     rumConfig.enableTraceUserAction = [RCTConvert BOOL:context[@"enableNativeUserAction"]];
   }
   if ([context.allKeys containsObject:@"enableNativeUserView"]) {
     rumConfig.enableTraceUserView = [RCTConvert BOOL:context[@"enableNativeUserView"]];
+  }
+  if ([context.allKeys containsObject:@"enableNativeUserViewLoadingTime"]) {
+    rumConfig.enableTraceUserViewLoadingTime = [RCTConvert BOOL:context[@"enableNativeUserViewLoadingTime"]];
   }
   if ([context.allKeys containsObject:@"enableNativeUserResource"]) {
     rumConfig.enableTraceUserResource = [RCTConvert BOOL:context[@"enableNativeUserResource"]];
@@ -177,6 +311,11 @@ RCT_REMAP_METHOD(addResource,
   if ([context.allKeys containsObject:@"nativeFreezeDurationMs"]){
     rumConfig.freezeDurationMs = [RCTConvert double:context[@"nativeFreezeDurationMs"]];
   }
+  BOOL enableLongTask = [RCTConvert BOOL:context[@"enableLongTask"]];
+  double configuredLongTaskThresholdMs = [context.allKeys containsObject:@"longTaskThresholdMs"]
+    ? [RCTConvert double:context[@"longTaskThresholdMs"]]
+    : 100;
+  double longTaskThresholdMs = enableLongTask ? configuredLongTaskThresholdMs : 0;
   if ([context.allKeys containsObject:@"globalContext"]) {
     rumConfig.globalContext = [RCTConvert NSDictionary:context[@"globalContext"]];
   }
@@ -201,7 +340,45 @@ RCT_REMAP_METHOD(addResource,
   };
 #endif
   [[FTMobileAgent sharedInstance] startRumWithConfigOptions:rumConfig];
+  [self getOrCreateLongTaskMonitor];
+  [self.jsLongTaskMonitor setThresholdMilliseconds:longTaskThresholdMs];
+  if (longTaskThresholdMs > 0 && [self applicationIsActive]) {
+    [self.jsLongTaskMonitor start];
+  } else {
+    [self.jsLongTaskMonitor stop];
+  }
   resolve(nil);
+}
+
+- (void)stopLongTaskTracking:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+  if (self.jsLongTaskMonitor == nil) {
+    resolve(nil);
+    return;
+  }
+  [self.jsLongTaskMonitor disableWithCompletion:^{
+    resolve(nil);
+  }];
+}
+
+- (void)applicationDidBecomeActive:(NSNotification *)notification {
+  [self.jsLongTaskMonitor start];
+}
+
+- (void)applicationWillResignActive:(NSNotification *)notification {
+  [self.jsLongTaskMonitor stop];
+}
+
+- (BOOL)applicationIsActive {
+  __block BOOL active = NO;
+  dispatch_block_t readState = ^{
+    active = UIApplication.sharedApplication.applicationState == UIApplicationStateActive;
+  };
+  if (NSThread.isMainThread) {
+    readState();
+  } else {
+    dispatch_sync(dispatch_get_main_queue(), readState);
+  }
+  return active;
 }
 
 - (void)startAction:(NSString *)actionName actionType:(NSString *)actionType property:(NSDictionary *)property resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject { 

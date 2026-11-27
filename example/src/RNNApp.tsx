@@ -11,14 +11,15 @@ import TraceScreen from './tracing';
 import WebViewScreen from './webView';
 import LocalWebViewScreen from './localWebView';
 import SessionReplayScreen from './sessionReplay';
-import { FTRumReactNativeNavigationTracking } from './FTRumReactNativeNavigationTracking';
+import WebSocketScreen from './webSocket';
+import { FTRumReactNativeNavigationTracking } from '@cloudcare/mobile-react-native-navigation';
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 function startReactNativeNavigation() {
   console.log("startReactNativeNavigation");
   // react-native-navigation
   // Enable RUM View collection
-  // Drag the FTRumReactNavigationTracking.tsx file from example into your project;
+  // Install @cloudcare/mobile-react-native-navigation; no copied adapter is needed.
   // Call the FTRumReactNativeNavigationTracking.startTracking() method to enable collection, as shown below:
   FTRumReactNativeNavigationTracking.startTracking();
   registerScreens();
@@ -44,6 +45,7 @@ function registerScreens() {
   Navigation.registerComponent('Trace', () => TraceScreen);
   Navigation.registerComponent('WebView', () => WebViewScreen);
   Navigation.registerComponent('LocalWebView', () => LocalWebViewScreen);
+  Navigation.registerComponent('WebSocket', () => WebSocketScreen);
   Navigation.registerComponent('SessionReplay', () => SessionReplayScreen);
   console.log("registerScreens end");
 
@@ -77,10 +79,10 @@ const HomeScreen = (props) => {
           compressIntakeRequests:true,
           syncPageSize:5,
           syncSleepTime:10,
-          rumSampleRate:1,
-          rumSessionOnErrorSampleRate:1,
+          sessionSamplingRate:100,
+          sessionOnErrorSamplingRate:100,
           rumEnableTraceUserAction:true,
-          rumEnableTraceUserView:true,
+          rumEnableTraceUserView:false,
           rumEnableTraceUserResource:true,
           rumEnableResourceHostIP:true,
           rumEnableTrackAppUIBlock:true,
@@ -89,10 +91,10 @@ const HomeScreen = (props) => {
           rumEnableTrackAppANR:true,
           rumEnableTraceWebView:true,
           rumAllowWebViewHost:["www.example.com"],
-          traceSampleRate:0.5,
+          traceSamplingRate:50,
           traceEnableAutoTrace:true,
           traceType:"all",
-          logSampleRate:1,
+          logSamplingRate:100,
           logLevelFilters:["info","warn"],
           logEnableCustomLog:true,
           logEnableConsoleLog:true,
@@ -193,6 +195,7 @@ const HomeScreen = (props) => {
       {renderButton('RUM Data Collection', () => Navigation.push(props.componentId, { component: { name: 'RUM' } }))}
       {renderButton('WebView', () => Navigation.push(props.componentId, { component: { name: 'WebView' } }))}
       {renderButton('Local WebView', () => Navigation.push(props.componentId, { component: { name: 'LocalWebView' } }))}
+      {renderButton('WebSocket', () => Navigation.push(props.componentId, { component: { name: 'WebSocket' } }))}
       {renderButton('Session Replay', () => Navigation.push(props.componentId, { component: { name: 'SessionReplay' } }))}
     </ScrollView>
   );

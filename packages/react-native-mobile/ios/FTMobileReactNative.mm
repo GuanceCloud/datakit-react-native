@@ -7,13 +7,15 @@
 //
 
 #import "FTMobileReactNative.h"
+#import <GuanceSDK/FTSDKAgent.h>
 #import <React/RCTConvert.h>
-#import <FTMobileSDK/FTMobileAgent.h>
-#import <FTMobileSDK/FTMobileConfig+Private.h>
-#import <FTMobileSDK/FTThreadDispatchManager.h>
-#import <FTMobileSDK/FTConstants.h>
-#import <FTMobileSDK/FTJSONUtil.h>
-#import <FTMobileSDK/FTRemoteConfigModel+Private.h>
+#import <GuanceSDK/FTMobileAgent.h>
+#import <GuanceSDK/FTSDKConfig+Private.h>
+#import <GuanceSDK/FTThreadDispatchManager.h>
+#import <GuanceSDK/FTConstants.h>
+#import <GuanceSDK/FTJSONUtil.h>
+#import <GuanceSDK/FTRemoteConfigModel+Private.h>
+#import "FTWebSocketMetadataStore.h"
 
 static NSString *const FTRemoteConfigCallbackEvent = @"ft_remote_config_callback";
 
@@ -274,11 +276,32 @@ RCT_EXPORT_MODULE()
     if ([override.allKeys containsObject:@"logSampleRate"]) {
       model.logSampleRate = @([RCTConvert double:override[@"logSampleRate"]]);
     }
+    if ([override.allKeys containsObject:@"sessionSamplingRate"]) {
+      model.sessionSamplingRate = @([RCTConvert double:override[@"sessionSamplingRate"]]);
+    }
+    if ([override.allKeys containsObject:@"sessionOnErrorSamplingRate"]) {
+      model.sessionOnErrorSamplingRate = @([RCTConvert double:override[@"sessionOnErrorSamplingRate"]]);
+    }
+    if ([override.allKeys containsObject:@"traceSamplingRate"]) {
+      model.traceSamplingRate = @([RCTConvert double:override[@"traceSamplingRate"]]);
+    }
+    if ([override.allKeys containsObject:@"logSamplingRate"]) {
+      model.logSamplingRate = @([RCTConvert double:override[@"logSamplingRate"]]);
+    }
+    if ([override.allKeys containsObject:@"sessionReplaySamplingRate"]) {
+      model.sessionReplaySamplingRate = @([RCTConvert double:override[@"sessionReplaySamplingRate"]]);
+    }
+    if ([override.allKeys containsObject:@"sessionReplayOnErrorSamplingRate"]) {
+      model.sessionReplayOnErrorSamplingRate = @([RCTConvert double:override[@"sessionReplayOnErrorSamplingRate"]]);
+    }
     if ([override.allKeys containsObject:@"logLevelFilters"]) {
       model.logLevelFilters = [RCTConvert NSArray:override[@"logLevelFilters"]];
     }
     if ([override.allKeys containsObject:@"logEnableCustomLog"]) {
       model.logEnableCustomLog = @([RCTConvert double:override[@"logEnableCustomLog"]]);
+    }
+    if ([override.allKeys containsObject:@"logEnableWebViewLog"] && override[@"logEnableWebViewLog"] != [NSNull null]) {
+      model.logEnableWebViewLog = @([RCTConvert BOOL:override[@"logEnableWebViewLog"]]);
     }
     
     NSString *ruleId = [RCTConvert NSString:rule[@"id"]];
@@ -317,6 +340,12 @@ RCT_REMAP_METHOD(bindRUMUserData,
                  findEventsWithResolver:(RCTPromiseResolveBlock)resolve
                  rejecter:(RCTPromiseRejectBlock)reject){
   [self bindRUMUserData:userId userName:userName userEmail:userName extra:extra resolve:resolve reject:reject];
+}
+
+RCT_REMAP_METHOD(resetVisitorId,
+                 resetVisitorIdResolver:(RCTPromiseResolveBlock)resolve
+                 rejecter:(RCTPromiseRejectBlock)reject) {
+  [self resetVisitorId:resolve reject:reject];
 }
 
 RCT_REMAP_METHOD(unbindRUMUserData,
@@ -373,17 +402,16 @@ RCT_REMAP_METHOD(clearAllData,
 #endif
 - (void)sdkConfig:(NSDictionary *)context resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
   [FTThreadDispatchManager performBlockDispatchMainSyncSafe:^{
-    FTMobileConfig *config;
+    FTSDKConfig *config;
     NSString *datakitUrl = [RCTConvert NSString:context[@"datakitUrl"]];
     NSString *dataWayUrl = [RCTConvert NSString:context[@"datawayUrl"]];
     NSString *clientToken = [RCTConvert NSString:context[@"clientToken"]];
     if(dataWayUrl && dataWayUrl.length>0 && clientToken && clientToken.length>0){
-      config = [[FTMobileConfig alloc]initWithDatawayUrl:dataWayUrl clientToken:clientToken];
+      config = [[FTSDKConfig alloc]initWithDatawayUrl:dataWayUrl clientToken:clientToken];
     }else if(datakitUrl && datakitUrl.length>0){
-      config = [[FTMobileConfig alloc]initWithDatakitUrl:datakitUrl];
+      config = [[FTSDKConfig alloc]initWithDatakitUrl:datakitUrl];
     }else{
-      resolve(nil);
-      return;
+      config = [[FTSDKConfig alloc]init];
     }
     if ([context.allKeys containsObject:@"debug"]) {
       config.enableSDKDebugLog = [RCTConvert BOOL:context[@"debug"]];
@@ -426,6 +454,9 @@ RCT_REMAP_METHOD(clearAllData,
     }
     if ([context.allKeys containsObject:@"dataFilters"]) {
       config.dataFilters = [RCTConvert NSDictionary:context[@"dataFilters"]];
+    }
+    if ([context.allKeys containsObject:@"allowWebViewHost"]) {
+      config.allowWebViewHost = [RCTConvert NSArray:context[@"allowWebViewHost"]];
     }
     if ([context.allKeys containsObject:@"globalContext"]) {
       config.globalContext = [RCTConvert NSDictionary:context[@"globalContext"]];
@@ -490,6 +521,7 @@ RCT_REMAP_METHOD(clearAllData,
       };
     }
     [FTMobileAgent startWithConfigOptions:config];
+    [FTWebSocketMetadataStore sdkDidStart];
     resolve(nil);
   }];
 }
@@ -526,6 +558,11 @@ RCT_REMAP_METHOD(clearAllData,
   [[FTMobileAgent sharedInstance] unbindUser];
   resolve(nil);
 }
+- (void)resetVisitorId:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+  [FTSDKAgent resetVisitorID];
+  resolve(nil);
+}
+
 - (void)clearAllData:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
   [FTMobileAgent clearAllData];
   resolve(nil);
@@ -537,6 +574,7 @@ RCT_REMAP_METHOD(clearAllData,
 }
 
 - (void)shutDown:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject { 
+  [FTWebSocketMetadataStore shutDown];
   [FTMobileAgent shutDown];
   resolve(nil);
 }
@@ -553,9 +591,8 @@ RCT_REMAP_METHOD(clearAllData,
 
   }];
 }
-RCT_REMAP_METHOD(updateRemoteConfig,
-                 updateRemoteConfig_findEventsWithResolver:(RCTPromiseResolveBlock)resolve
-                 rejecter:(RCTPromiseRejectBlock)reject){
+RCT_EXPORT_METHOD(updateRemoteConfig:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject){
     if (!_remoteConfigurationEnabled) {
       reject(@"E_REMOTE_CONFIG_DISABLED", @"Remote configuration is not enabled.", nil);
       return;
@@ -580,11 +617,10 @@ RCT_REMAP_METHOD(updateRemoteConfig,
       return nil;
     }];
 }
-RCT_REMAP_METHOD(updateRemoteConfigWithMiniUpdateInterval,
-                  interval:(int)interval
+RCT_EXPORT_METHOD(updateRemoteConfigWithMiniUpdateInterval:(double)interval
                   rules:(NSArray *)rules
-                  findEventsWithResolver:(RCTPromiseResolveBlock)resolve
-                  rejecter:(RCTPromiseRejectBlock)reject){
+                  resolve:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject){
   if (!_remoteConfigurationEnabled) {
     reject(@"E_REMOTE_CONFIG_DISABLED", @"Remote configuration is not enabled.", nil);
     return;
