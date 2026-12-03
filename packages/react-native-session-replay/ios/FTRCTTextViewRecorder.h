@@ -6,7 +6,8 @@
 //
 
 #import <Foundation/Foundation.h>
-#import <GuanceSessionReplay/FTSRNodeWireframesBuilder.h>
+#import "FTGuanceReplayImports.h"
+#import FT_GUANCE_REPLAY_HEADER(FTSRNodeWireframesBuilder.h)
 #import <React/RCTUIManager.h>
 @class FTViewAttributes,FTViewTreeRecorder,FTSRColorSnapshot;
 NS_ASSUME_NONNULL_BEGIN

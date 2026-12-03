@@ -19,12 +19,12 @@ Pod::Spec.new do |s|
 
   s.source_files = "ios/**/*.{h,m,mm,swift}"
   s.private_header_files = "ios/FTJSLongTaskMonitor.h", "ios/FTWebSocketMetadataStore.h", "ios/FTReactNativeWebSocket.h", "ios/FTReactNativeResource.h", "ios/FTWebSocketResourceData.h"
-  # CocoaPods needs an explicit self-link for vendored dynamic XCFrameworks.
-  s.frameworks = "CFNetwork", "GuanceSDK"
+  s.frameworks = "CFNetwork"
   s.libraries = "z", "sqlite3", "c++"
 
 
   s.dependency "React-Core"
+  s.dependency "GuanceSDK", FTNativeXCFramework::VERSION unless FTNativeXCFramework.enabled?
   
     xcconfig = {
     "HEADER_SEARCH_PATHS" => "$(inherited) " +
@@ -38,6 +38,12 @@ Pod::Spec.new do |s|
       "${PODS_CONFIGURATION_BUILD_DIR}/React-Fabric/React_RCTFabric.framework/Headers/** " +
       "$(PODS_CONFIGURATION_BUILD_DIR)/React-FabricComponents/React_FabricComponents.framework/Headers/**"
   }
+
+  if FTNativeXCFramework.enabled?
+    # Native Swift code is in the binary, even when the bridge and host are Objective-C.
+    xcconfig['LIBRARY_SEARCH_PATHS'] = FTNativeXCFramework::SWIFT_LIBRARY_SEARCH_PATHS
+    s.user_target_xcconfig = { 'LIBRARY_SEARCH_PATHS' => FTNativeXCFramework::SWIFT_LIBRARY_SEARCH_PATHS }
+  end
 
   if ENV['RCT_NEW_ARCH_ENABLED'] == '1' then
     s.compiler_flags = folly_compiler_flags + " -DRCT_NEW_ARCH_ENABLED=1"

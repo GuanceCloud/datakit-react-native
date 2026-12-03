@@ -21,11 +21,14 @@ def run(command):
 
 def guance_simulator_framework(pods):
     target = "FTMobileReactNativeSDK"
-    input_paths = pods / "Target Support Files" / target / f"{target}-xcframeworks-input-files.xcfilelist"
+    copy_script = pods / "Target Support Files" / target / f"{target}-xcframeworks.sh"
     pods_prefix = "${PODS_ROOT}/"
-    for line in input_paths.read_text().splitlines():
-        if line.startswith(pods_prefix) and line.endswith("/GuanceSDK.xcframework"):
-            bundle = pods / line[len(pods_prefix):]
+    for line in copy_script.read_text().splitlines():
+        if not line.startswith(f'install_xcframework "{pods_prefix}'):
+            continue
+        path = line.split('"')[1]
+        if path.endswith("/GuanceSDK.xcframework"):
+            bundle = pods / path[len(pods_prefix):]
             with (bundle / "Info.plist").open("rb") as file:
                 variants = plistlib.load(file)["AvailableLibraries"]
             for variant in variants:
@@ -33,7 +36,7 @@ def guance_simulator_framework(pods):
                         and variant.get("SupportedPlatformVariant") == "simulator"
                         and "arm64" in variant["SupportedArchitectures"]):
                     return bundle / variant["LibraryIdentifier"] / variant["LibraryPath"]
-    raise RuntimeError(f"GuanceSDK XCFramework with an arm64 iOS simulator slice was not found in {input_paths}.")
+    raise RuntimeError(f"GuanceSDK XCFramework with an arm64 iOS simulator slice was not found in {copy_script}.")
 
 
 def verify(root, app, output, sdk):
@@ -64,7 +67,9 @@ def verify(root, app, output, sdk):
                 "-n", "FTSdkReactNative", "-t", "modules"]):
         return False
 
-    framework = guance_simulator_framework(pods)
+    xcframework_flags = []
+    if not (pods / "Headers/Public/GuanceSDK/FTMobileAgent.h").is_file():
+        xcframework_flags = ["-F", str(guance_simulator_framework(pods).parent)]
     includes = [output, pods / "RCT-Folly", pods / "boost", pods / "DoubleConversion"]
     for visibility in ["Public", "Private"]:
         headers = pods / "Headers" / visibility
@@ -76,8 +81,8 @@ def verify(root, app, output, sdk):
     flags = ["xcrun", "clang++", "-fobjc-arc", "-fobjc-arc-exceptions", "-fblocks",
              "-std=c++20", "-target", "arm64-apple-ios15.1-simulator", "-isysroot", sdk,
              "-DFOLLY_NO_CONFIG=1", "-DFOLLY_MOBILE=1", "-DFOLLY_USE_LIBCPP=1",
-             "-DFOLLY_CFG_NO_COROUTINES=1", "-F", str(framework.parent), "-Werror=protocol",
-             "-Werror=incomplete-implementation"]
+             "-DFOLLY_CFG_NO_COROUTINES=1", "-Werror=protocol",
+             "-Werror=incomplete-implementation"] + xcframework_flags
     for include in includes:
         flags += ["-I", str(include)]
     passed = True

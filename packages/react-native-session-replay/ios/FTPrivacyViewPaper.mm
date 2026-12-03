@@ -6,8 +6,9 @@
  *
  */
 #import "FTPrivacyViewPaper.h"
-#import <GuanceSessionReplay/FTSessionReplayPrivacyOverrides.h>
-#import <GuanceSessionReplay/UIView+FTSRPrivacy.h>
+#import "FTGuanceReplayImports.h"
+#import FT_GUANCE_REPLAY_HEADER(FTSessionReplayPrivacyOverrides.h)
+#import FT_GUANCE_REPLAY_HEADER(UIView+FTSRPrivacy.h)
 
 @interface FTPrivacyView : UIView
 

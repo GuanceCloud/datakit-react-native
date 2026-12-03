@@ -14,8 +14,9 @@
 
 #import "FTPrivacyViewFabric.h"
 #import <objc/runtime.h>
-#import <GuanceSessionReplay/FTSessionReplayPrivacyOverrides.h>
-#import <GuanceSessionReplay/UIView+FTSRPrivacy.h>
+#import "FTGuanceReplayImports.h"
+#import FT_GUANCE_REPLAY_HEADER(FTSessionReplayPrivacyOverrides.h)
+#import FT_GUANCE_REPLAY_HEADER(UIView+FTSRPrivacy.h)
 using namespace facebook::react;
 
 @implementation FTPrivacyViewFabric

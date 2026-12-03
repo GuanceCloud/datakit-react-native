@@ -8,7 +8,16 @@ Base On Guance Android iOS React Native SDK
 npm install @cloudcare/react-native-mobile
 ```
 
-On iOS, set the deployment target to iOS 15.0 or later and run `pod install` from the app’s `ios` directory. CocoaPods downloads the prebuilt Native SDK XCFramework and verifies its SHA-256 checksum.
+On iOS, set the deployment target to iOS 15.0 or later and run `pod install` from the app’s `ios` directory. CocoaPods downloads the prebuilt static GuanceSDK XCFramework and verifies its SHA-256 checksum.
+
+If the app already uses GuanceSDK through CocoaPods, use the same mode for every `pod install`, including CI:
+
+```diff
+-pod install
++GUANCE_USE_XCFRAMEWORK=0 pod install
+```
+
+This uses the GuanceSDK CocoaPod version required by the React Native SDK.
 
 ## Usage
 

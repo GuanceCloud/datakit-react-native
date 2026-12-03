@@ -47,6 +47,14 @@ workspace with `--app example` or `--app example-new-architecture`.
 
 These tests do not perform RUM upload or console acceptance checks.
 
+Check native SDK linkage and privacy declarations in an iOS Release archive:
+
+```sh
+python3 packages/react-native-mobile/tests/native/check-archive-privacy.py /path/to/App.xcarchive --linkage dynamic --replay
+```
+
+Use `--linkage static` for static Pods, `--provider cocoapods` for a `GUANCE_USE_XCFRAMEWORK=0` build, and omit `--replay` for Core-only integration. Keep the archive's dSYMs available. If the archive was built with `LD_GENERATE_MAP_FILE=YES`, pass its `IntermediateBuildFilesPath` as `--link-maps` to check which targets loaded the static archives.
+
 WebSocket capture-boundary and native duration checks:
 
 ```sh

@@ -18,11 +18,10 @@ Pod::Spec.new do |s|
   s.source       = { :git => "https://github.com/GuanceCloud/datakit-react-native.git", :tag => "#{s.version}" }
 
   s.source_files = "ios/**/*.{h,m,mm,swift}"
-  s.frameworks = "GuanceSessionReplay"
-
   s.dependency "React-Core"
   s.dependency "React-RCTText"
   s.dependency "FTMobileReactNativeSDK", package["version"]
+  s.dependency "GuanceSDK/SessionReplay", FTNativeXCFramework::VERSION unless FTNativeXCFramework.enabled?
 
   xcconfig = {
     "HEADER_SEARCH_PATHS" => "$(inherited) " +
@@ -36,6 +35,7 @@ Pod::Spec.new do |s|
       "${PODS_CONFIGURATION_BUILD_DIR}/React-Fabric/React_RCTFabric.framework/Headers/** " +
       "$(PODS_CONFIGURATION_BUILD_DIR)/React-FabricComponents/React_FabricComponents.framework/Headers/**"
   }
+  xcconfig['LIBRARY_SEARCH_PATHS'] = FTNativeXCFramework::SWIFT_LIBRARY_SEARCH_PATHS if FTNativeXCFramework.enabled?
 
   if ENV['RCT_NEW_ARCH_ENABLED'] == '1' then
     s.compiler_flags = folly_compiler_flags + " -DRCT_NEW_ARCH_ENABLED=1"

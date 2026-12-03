@@ -6,6 +6,7 @@ module FTNativeXCFramework
   VERSION = '1.6.9'.freeze
   RELEASE = "https://github.com/GuanceCloud/datakit-ios/releases/download/#{VERSION}".freeze
   SANDBOX_DIRECTORY = 'GuanceXCFrameworks'.freeze
+  SWIFT_LIBRARY_SEARCH_PATHS = '$(inherited) "$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)"'.freeze
   PRODUCTS = {
     'FTMobileReactNativeSDK' => 'GuanceSDK',
     'FTSessionReplayReactNative' => 'GuanceSessionReplay',
@@ -13,14 +14,23 @@ module FTNativeXCFramework
   DIGESTS = {
     'GuanceSDK' => '839c9495a56baed5ea5d3e1867317329badaa465020fcf49d11219001646acd0',
     'GuanceSessionReplay' => 'e8245354734a8c0423a7e9e1a1b8dddea1530a9c773f9bea1ef212c241c9f2ca',
-    'GuanceSDK-Dynamic' => 'f7fa2567298f1d5fb63cde29b928687cf70f1f1171e5c11c31d10b631712010c',
-    'GuanceSessionReplay-Dynamic' => '28fb07957778b1f591c2203edecd3055167b5402c299624e6afcdba36940c466',
   }.freeze
 
+  def self.enabled?
+    ENV['GUANCE_USE_XCFRAMEWORK'] != '0'
+  end
+
+  def self.owned_dynamic_product(target)
+    PRODUCTS[target.pod_name] if enabled? && target.build_as_dynamic?
+  end
+
+  def self.archive_link_path(target, product)
+    "${PODS_XCFRAMEWORKS_BUILD_DIR}/#{target.label}/#{product}.framework/#{product}"
+  end
+
   def self.install(target, product)
-    dynamic = target.build_as_dynamic?
-    name = "#{product}#{dynamic ? '-Dynamic' : ''}.xcframework"
-    digest = DIGESTS.fetch(File.basename(name, '.xcframework'))
+    name = "#{product}.xcframework"
+    digest = DIGESTS.fetch(product)
     cache = File.expand_path('~/Library/Caches/guance-react-native/xcframeworks')
     version_cache = File.join(cache, VERSION)
     FileUtils.mkdir_p(version_cache)
@@ -100,12 +110,14 @@ module FTNativeXCFramework
 
       def generate_pod_targets(*args)
         super.tap do |targets|
+          next unless FTNativeXCFramework.enabled?
+
           targets.each do |target|
             product = PRODUCTS[target.pod_name]
             next unless product
 
             framework = FTNativeXCFramework.install(target, product)
-            manifest = FTNativeXCFramework.privacy_manifest(framework) if target.build_as_static?
+            manifest = FTNativeXCFramework.privacy_manifest(framework)
             target.file_accessors.map! do |accessor|
               accessor.spec.name == target.pod_name ? InstalledAssets.new(accessor, framework, manifest) : accessor
             end
@@ -119,14 +131,61 @@ module FTNativeXCFramework
         framework = Pathname.new(path)
         if PRODUCTS[target_name] == framework.basename('.xcframework').to_s &&
            framework.dirname.dirname.dirname.basename.to_s == SANDBOX_DIRECTORY
-          # CocoaPods normally stages by spec name. Mixed variants need separate output paths.
+          # CocoaPods normally stages by spec name. Each Pod variant has its own build phase.
           target_name = framework.dirname.dirname.basename.to_s
         end
         super(target_name, path)
       end
     end
 
+    module DynamicPodLinker
+      def frameworks
+        product = owned_guance_archive
+        product ? super - [product] : super
+      end
+
+      def other_ldflags
+        product = owned_guance_archive
+        return super unless product
+
+        # Keep native code and categories in the owning dylib. Dependents get
+        # the framework from CocoaPods, without linking its archive again.
+        archive = FTNativeXCFramework.archive_link_path(target, product)
+        super + ['-force_load', %Q("#{archive}")]
+      end
+
+      private
+
+      def owned_guance_archive
+        FTNativeXCFramework.owned_dynamic_product(target) if library_xcconfig?
+      end
+    end
+
+    module DynamicArchiveOutput
+      private
+
+      def add_copy_xcframeworks_script_phase(native_target)
+        super
+        product = FTNativeXCFramework.owned_dynamic_product(target)
+        return unless product
+
+        # Xcode treats -force_load inputs as file dependencies. CocoaPods
+        # declares the framework directory, so also declare the binary itself.
+        archive = FTNativeXCFramework.archive_link_path(target, product)
+        output_list = target.copy_xcframeworks_script_output_files_path
+        if use_input_output_paths? && output_list.file?
+          paths = output_list.readlines(chomp: true)
+          output_list.write((paths | [archive]).join("\n") + "\n")
+        else
+          phase = native_target.shell_script_build_phases.find { |item| item.name == '[CP] Copy XCFrameworks' }
+          phase.output_paths |= [archive] if phase
+        end
+      end
+    end
+
     Pod::Installer::Analyzer.prepend(ResolvedTargets)
     Pod::Xcode::XCFramework.prepend(ScopedXCFramework)
+    Pod::Target::BuildSettings::PodTargetSettings.prepend(DynamicPodLinker)
+    Pod::Installer::Xcode::PodsProjectGenerator::PodTargetIntegrator.prepend(DynamicArchiveOutput)
   end
 end
