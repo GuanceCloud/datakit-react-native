@@ -3,7 +3,7 @@ PODS:
   - DoubleConversion (1.1.6)
   - FBLazyVector (0.74.5)
   - fmt (9.1.0)
-  - FTMobileReactNativeSDK (0.4.3):
+  - FTMobileReactNativeSDK (0.4.4):
     - DoubleConversion
     - glog
     - GuanceSDK (= 1.6.9)
@@ -25,7 +25,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - FTSessionReplayReactNative (0.4.3):
+  - FTSessionReplayReactNative (0.4.4):
     - DoubleConversion
     - glog
     - GuanceSDK (= 1.6.9)
@@ -1643,8 +1643,8 @@ SPEC CHECKSUMS:
   DoubleConversion: 76ab83afb40bddeeee456813d9c04f67f78771b5
   FBLazyVector: ac12dc084d1c8ec4cc4d7b3cf1b0ebda6dab85af
   fmt: 4c2741a687cc09f0634a2e2c72a838b99f1ff120
-  FTMobileReactNativeSDK: 1337587196b620f57acad93d123528c8e869030f
-  FTSessionReplayReactNative: 4a6e318dfc3253b6955b07da852f2bd7d3ea8665
+  FTMobileReactNativeSDK: 5b7a73f6832735c14cee628bde65795eadf25a60
+  FTSessionReplayReactNative: 1e8b9e02170205eaca50eab2f99a9fd5a1ddb9d0
   glog: fdfdfe5479092de0c4bdbebedd9056951f092c4f
   GuanceSDK: d3a06919d6fa70cb1193ee7f5fca71f926e3c83e
   hermes-engine: 8c1577f3fdb849cbe7729c2e7b5abc4b845e88f8
