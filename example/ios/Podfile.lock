@@ -3,10 +3,10 @@ PODS:
   - DoubleConversion (1.1.6)
   - FBLazyVector (0.74.5)
   - fmt (9.1.0)
-  - FTMobileReactNativeSDK (0.4.4):
+  - FTMobileReactNativeSDK (0.4.5-alpha.1):
     - DoubleConversion
     - glog
-    - GuanceSDK (= 1.6.9)
+    - GuanceSDK (= 1.6.10)
     - hermes-engine
     - RCT-Folly (= 2024.01.01.00)
     - RCTRequired
@@ -25,11 +25,11 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - FTSessionReplayReactNative (0.4.4):
+  - FTSessionReplayReactNative (0.4.5-alpha.1):
     - DoubleConversion
+    - FTMobileReactNativeSDK (= 0.4.5-alpha.1)
     - glog
-    - GuanceSDK (= 1.6.9)
-    - GuanceSDK/SessionReplay (= 1.6.9)
+    - GuanceSDK/SessionReplay (= 1.6.10)
     - hermes-engine
     - RCT-Folly (= 2024.01.01.00)
     - RCTRequired
@@ -43,52 +43,53 @@ PODS:
     - React-ImageManager
     - React-NativeModulesApple
     - React-RCTFabric
+    - React-RCTText
     - React-rendererdebug
     - React-utils
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
   - glog (0.3.5)
-  - GuanceSDK (1.6.9):
-    - GuanceSDK/Agent (= 1.6.9)
-  - GuanceSDK/Agent (1.6.9):
+  - GuanceSDK (1.6.10):
+    - GuanceSDK/Agent (= 1.6.10)
+  - GuanceSDK/Agent (1.6.10):
     - GuanceSDK/Core
-  - GuanceSDK/Core (1.6.9):
-    - GuanceSDK/Core/BaseUtils (= 1.6.9)
-    - GuanceSDK/Core/DataManager (= 1.6.9)
-    - GuanceSDK/Core/FTRUM (= 1.6.9)
-    - GuanceSDK/Core/FTWKWebView (= 1.6.9)
-    - GuanceSDK/Core/Logger (= 1.6.9)
-    - GuanceSDK/Core/Protocol (= 1.6.9)
-    - GuanceSDK/Core/RemoteConfig (= 1.6.9)
-    - GuanceSDK/Core/URLSessionAutoInstrumentation (= 1.6.9)
-    - GuanceSDK/Core/VisitorID (= 1.6.9)
-  - GuanceSDK/Core/BaseUtils (1.6.9)
-  - GuanceSDK/Core/DataManager (1.6.9):
+  - GuanceSDK/Core (1.6.10):
+    - GuanceSDK/Core/BaseUtils (= 1.6.10)
+    - GuanceSDK/Core/DataManager (= 1.6.10)
+    - GuanceSDK/Core/FTRUM (= 1.6.10)
+    - GuanceSDK/Core/FTWKWebView (= 1.6.10)
+    - GuanceSDK/Core/Logger (= 1.6.10)
+    - GuanceSDK/Core/Protocol (= 1.6.10)
+    - GuanceSDK/Core/RemoteConfig (= 1.6.10)
+    - GuanceSDK/Core/URLSessionAutoInstrumentation (= 1.6.10)
+    - GuanceSDK/Core/VisitorID (= 1.6.10)
+  - GuanceSDK/Core/BaseUtils (1.6.10)
+  - GuanceSDK/Core/DataManager (1.6.10):
     - GuanceSDK/Core/BaseUtils
     - GuanceSDK/Core/Protocol
-  - GuanceSDK/Core/FTRUM (1.6.9):
+  - GuanceSDK/Core/FTRUM (1.6.10):
     - GuanceSDK/Core/BaseUtils
     - GuanceSDK/Core/Protocol
     - GuanceSDK/Core/VisitorID
-  - GuanceSDK/Core/FTWKWebView (1.6.9):
+  - GuanceSDK/Core/FTWKWebView (1.6.10):
     - GuanceSDK/Core/BaseUtils
     - GuanceSDK/Core/Protocol
-  - GuanceSDK/Core/Logger (1.6.9):
+  - GuanceSDK/Core/Logger (1.6.10):
     - GuanceSDK/Core/BaseUtils
     - GuanceSDK/Core/Protocol
-  - GuanceSDK/Core/Protocol (1.6.9):
+  - GuanceSDK/Core/Protocol (1.6.10):
     - GuanceSDK/Core/BaseUtils
-  - GuanceSDK/Core/RemoteConfig (1.6.9):
+  - GuanceSDK/Core/RemoteConfig (1.6.10):
     - GuanceSDK/Core/DataManager
-  - GuanceSDK/Core/URLSessionAutoInstrumentation (1.6.9):
+  - GuanceSDK/Core/URLSessionAutoInstrumentation (1.6.10):
     - GuanceSDK/Core/BaseUtils
     - GuanceSDK/Core/Protocol
     - GuanceSDK/Core/VisitorID
-  - GuanceSDK/Core/VisitorID (1.6.9):
+  - GuanceSDK/Core/VisitorID (1.6.10):
     - GuanceSDK/Core/BaseUtils
     - GuanceSDK/Core/Protocol
-  - GuanceSDK/SessionReplay (1.6.9):
+  - GuanceSDK/SessionReplay (1.6.10):
     - GuanceSDK/Core
   - hermes-engine (0.74.5):
     - hermes-engine/Pre-built (= 0.74.5)
@@ -1643,10 +1644,10 @@ SPEC CHECKSUMS:
   DoubleConversion: 76ab83afb40bddeeee456813d9c04f67f78771b5
   FBLazyVector: ac12dc084d1c8ec4cc4d7b3cf1b0ebda6dab85af
   fmt: 4c2741a687cc09f0634a2e2c72a838b99f1ff120
-  FTMobileReactNativeSDK: 5b7a73f6832735c14cee628bde65795eadf25a60
-  FTSessionReplayReactNative: 1e8b9e02170205eaca50eab2f99a9fd5a1ddb9d0
+  FTMobileReactNativeSDK: 986316e51ac4293ffc29a03c0c0b7753223cae9a
+  FTSessionReplayReactNative: 7470d5e5b4c8c52c0f842db25cb4bce9e4646b14
   glog: fdfdfe5479092de0c4bdbebedd9056951f092c4f
-  GuanceSDK: d3a06919d6fa70cb1193ee7f5fca71f926e3c83e
+  GuanceSDK: 2563871dc1acf51283b0d5cda28e52981e2a995c
   hermes-engine: 8c1577f3fdb849cbe7729c2e7b5abc4b845e88f8
   HMSegmentedControl: 34c1f54d822d8308e7b24f5d901ec674dfa31352
   RCT-Folly: 02617c592a293bd6d418e0a88ff4ee1f88329b47

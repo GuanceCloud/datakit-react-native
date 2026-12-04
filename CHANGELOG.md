@@ -2,6 +2,11 @@
 > * [Android](https://github.com/GuanceCloud/datakit-android/blob/dev/ft-sdk/CHANGELOG.md)
 > * [iOS ](https://github.com/GuanceCloud/datakit-ios/blob/develop/CHANGELOG.md)
 
+# 0.4.5-alpha.1
+
+* On iOS, the SDK now uses SHA-256-verified static XCFrameworks for GuanceSDK 1.6.10 and optional Session Replay by default.
+* Apps that already use GuanceSDK through CocoaPods can run `GUANCE_USE_XCFRAMEWORK=0 pod install` to avoid linking a second copy of the native SDK.
+
 # 0.4.4
 
 * Updated Android dependencies to `ft-sdk 1.7.7` and `ft-native 1.1.5`, and the iOS dependency to `GuanceSDK 1.6.9`.

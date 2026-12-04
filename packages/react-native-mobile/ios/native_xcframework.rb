@@ -3,7 +3,7 @@ require 'fileutils'
 require 'tmpdir'
 
 module FTNativeXCFramework
-  VERSION = '1.6.9'.freeze
+  VERSION = '1.6.10'.freeze
   RELEASE = "https://github.com/GuanceCloud/datakit-ios/releases/download/#{VERSION}".freeze
   SANDBOX_DIRECTORY = 'GuanceXCFrameworks'.freeze
   SWIFT_LIBRARY_SEARCH_PATHS = '$(inherited) "$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)"'.freeze
@@ -12,8 +12,8 @@ module FTNativeXCFramework
     'FTSessionReplayReactNative' => 'GuanceSessionReplay',
   }.freeze
   DIGESTS = {
-    'GuanceSDK' => '839c9495a56baed5ea5d3e1867317329badaa465020fcf49d11219001646acd0',
-    'GuanceSessionReplay' => 'e8245354734a8c0423a7e9e1a1b8dddea1530a9c773f9bea1ef212c241c9f2ca',
+    'GuanceSDK' => '88b54d992327c0ae8216e22146835797f0c26b70701a2cc750568552442ee17c',
+    'GuanceSessionReplay' => '1c68b43b83ed07aeb30ec6813ad16abdfc1a8a14c2ce39565cbc1cb2aab02fca',
   }.freeze
 
   def self.enabled?
